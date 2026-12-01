@@ -14,6 +14,7 @@ import '../widgets/kit.dart';
 import '../widgets/motion.dart';
 import '../widgets/nav_keypad.dart';
 import 'add_expense.dart';
+import 'bank_suggestions.dart';
 import 'box_form.dart';
 import 'caixinhas.dart';
 import 'extrato.dart';
@@ -228,6 +229,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (!mounted) return;
       if (event == 'launch_add_expense') {
         openAddExpense(context);
+      } else if (event == 'launch_bank_suggestions') {
+        push(context, const BankSuggestionsScreen());
       } else if (event == 'suggestions_changed') {
         _processApprovedSuggestions();
       }
@@ -252,7 +255,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   void _syncWidgets() {
     final s = _store;
-    if (s != null) NativeWidgets.syncFromStore(s);
+    if (s != null) {
+      NativeWidgets.syncFromStore(s);
+      BankNotifications.setLiveEnabled(s.data.expLiveNotifications);
+    }
   }
 
   Future<void> _checkLaunchAction() async {
@@ -260,6 +266,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (!mounted) return;
     if (action == 'com.mare.mare.ACTION_ADD_EXPENSE') {
       openAddExpense(context);
+    } else if (action == 'com.mare.mare.OPEN_BANK_SUGGESTIONS') {
+      push(context, const BankSuggestionsScreen());
     }
   }
 

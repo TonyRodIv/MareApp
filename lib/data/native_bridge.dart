@@ -4,10 +4,12 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
 
+import '../core/cycle.dart';
 import '../core/money.dart';
 import 'brands.dart';
 import 'models.dart';
 import 'store.dart';
+import 'validation.dart';
 
 bool get isAndroidNative =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -151,27 +153,67 @@ class NativeWidgets {
 class BankSuggestion {
   final String id;
   final String name;
+  final bool nameDetected;
   final Cents cents;
+  final int installments;
+  final String cardLast4;
+  final String paymentMethod;
   final String bankName;
+  final String rawText;
   final DateTime timestamp;
 
   const BankSuggestion({
     required this.id,
     required this.name,
+    this.nameDetected = true,
     required this.cents,
+    this.installments = 1,
+    this.cardLast4 = '',
+    this.paymentMethod = '',
     required this.bankName,
+    this.rawText = '',
     required this.timestamp,
   });
 
-  factory BankSuggestion.fromMap(Map<Object?, Object?> m) => BankSuggestion(
-    id: '${m['id'] ?? ''}',
-    name: '${m['name'] ?? ''}',
-    cents: (m['cents'] as num?)?.toInt() ?? 0,
-    bankName: '${m['bankName'] ?? ''}',
-    timestamp: DateTime.fromMillisecondsSinceEpoch(
-      (m['timestamp'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
-    ),
-  );
+  Cents get perInstallmentCents =>
+      installments > 1 ? (cents / installments).round() : cents;
+
+  bool get needsName => !nameDetected || foldText(name.trim()) == 'compra';
+
+  String get sourceSubtitle {
+    final parts = <String>[];
+    final bank = bankName.isEmpty ? 'Banco' : bankName;
+    parts.add(cardLast4.isNotEmpty ? '$bank ••$cardLast4' : bank);
+    if (installments > 1) {
+      parts.add('${installments}x');
+    } else if (paymentMethod.isNotEmpty) {
+      parts.add(paymentMethod);
+    }
+    return parts.join(' · ');
+  }
+
+  factory BankSuggestion.fromMap(Map<Object?, Object?> m) {
+    final rawName = '${m['name'] ?? ''}'.trim();
+    final cleanName = rawName.isEmpty ? 'Compra' : rawName;
+    final detected = m['nameDetected'] is bool
+        ? m['nameDetected'] as bool
+        : foldText(cleanName) != 'compra';
+    return BankSuggestion(
+      id: '${m['id'] ?? ''}',
+      name: cleanName,
+      nameDetected: detected,
+      cents: (m['cents'] as num?)?.toInt() ?? 0,
+      installments: ((m['installments'] as num?)?.toInt() ?? 1).clamp(1, 48),
+      cardLast4: '${m['cardLast4'] ?? ''}'.trim(),
+      paymentMethod: '${m['paymentMethod'] ?? ''}'.trim(),
+      bankName: '${m['bankName'] ?? ''}'.trim(),
+      rawText: '${m['rawText'] ?? ''}'.trim(),
+      timestamp: DateTime.fromMillisecondsSinceEpoch(
+        (m['timestamp'] as num?)?.toInt() ??
+            DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
+  }
 }
 
 /// Serviço que lê sugestões geradas por notificações de bancos no Android.
@@ -200,6 +242,29 @@ class BankNotifications {
     if (!isAndroidNative) return;
     try {
       await _ch.invokeMethod<bool>('setEnabled', {'enabled': enabled});
+    } catch (_) {}
+  }
+
+  static Future<bool> isLiveEnabled() async {
+    if (!isAndroidNative) return false;
+    try {
+      return await _ch.invokeMethod<bool>('isLiveEnabled') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setLiveEnabled(bool enabled) async {
+    if (!isAndroidNative) return;
+    try {
+      await _ch.invokeMethod<bool>('setLiveEnabled', {'enabled': enabled});
+    } catch (_) {}
+  }
+
+  static Future<void> openPromotedSettings() async {
+    if (!isAndroidNative) return;
+    try {
+      await _ch.invokeMethod<bool>('openPromotedSettings');
     } catch (_) {}
   }
 
@@ -263,6 +328,13 @@ class BankNotifications {
     } catch (_) {}
   }
 
+  static Future<void> clearPending() async {
+    if (!isAndroidNative) return;
+    try {
+      await _ch.invokeMethod<bool>('clearPending');
+    } catch (_) {}
+  }
+
   static Future<List<BankSuggestion>> consumeApproved() async {
     if (!isAndroidNative) return const [];
     try {
@@ -286,24 +358,101 @@ class BankNotifications {
     }
   }
 
-  /// Converte uma sugestão em [Expense], casando categoria e conta/cartão.
-  static String? saveSuggestion(Store s, BankSuggestion item) {
+  /// Sugere categoria com base no histórico recente ou palavras-chave da marca.
+  static String suggestCategoryId(Store s, String name) {
+    final clean = name.trim();
+    if (clean.isEmpty || foldText(clean) == 'compra') return 'outros';
     final remembered = s
-        .recentNames(limit: 50)
-        .where((e) => foldText(e.key) == foldText(item.name))
+        .recentNames(limit: 60)
+        .where((e) => foldText(e.key) == foldText(clean))
         .firstOrNull;
-    final catId = remembered?.value ?? guessCategory(item.name)?.id ?? 'outros';
+    return remembered?.value ?? guessCategory(clean)?.id ?? 'outros';
+  }
+
+  /// Casa primeiro pelos 4 últimos dígitos do cartão e depois pelo nome do banco.
+  static PayCard? matchCard(Store s, BankSuggestion item) {
     final bankKey = foldText(item.bankName);
-    final matchedCard = s.data.cards
-        .where((k) => foldText(k.name).contains(bankKey) || bankKey.contains(foldText(k.name)))
-        .firstOrNull;
+    if (item.cardLast4.isNotEmpty) {
+      final byLast4 = s.data.cards
+          .where((k) => k.last4 == item.cardLast4)
+          .toList();
+      if (byLast4.length == 1) return byLast4.first;
+      if (byLast4.length > 1 && bankKey.isNotEmpty) {
+        final both = byLast4
+            .where(
+              (k) =>
+                  foldText(k.name).contains(bankKey) ||
+                  bankKey.contains(foldText(k.name)),
+            )
+            .firstOrNull;
+        return both ?? byLast4.first;
+      }
+    }
+    if (bankKey.isNotEmpty && bankKey != 'carteira') {
+      return s.data.cards
+          .where(
+            (k) =>
+                foldText(k.name).contains(bankKey) ||
+                bankKey.contains(foldText(k.name)),
+          )
+          .firstOrNull;
+    }
+    return null;
+  }
+
+  /// Converte uma sugestão em [Expense], suportando parcelas, cartão por final e edição prévia.
+  static String? saveSuggestion(
+    Store s,
+    BankSuggestion item, {
+    String? customName,
+    Cents? customTotalCents,
+    int? customInstallments,
+    String? customCategoryId,
+    String? customCardId,
+    bool cardOverridden = false,
+    DateTime? customDate,
+  }) {
+    final rawName = (customName ?? item.name).trim();
+    final finalName = rawName.isEmpty ? 'Compra' : rawName;
+    final totalCents = customTotalCents ?? item.cents;
+    final installments = (customInstallments ?? item.installments).clamp(1, 48);
+    final catId = customCategoryId ?? suggestCategoryId(s, finalName);
+    final cardId = cardOverridden
+        ? customCardId
+        : (customCardId ?? matchCard(s, item)?.id);
+    final date = customDate ?? item.timestamp;
+
+    if (installments > 1) {
+      final perCents = (totalCents / installments).round().clamp(
+        1,
+        MoneyLimits.maxCents,
+      );
+      final startCycle = s.f.cycleOf(date);
+      final end = endDateForInstallments(
+        date,
+        installments,
+        s.data.cycleStartDay,
+      );
+      return s.addExpense(
+        Expense(
+          name: finalName,
+          cents: perCents,
+          categoryId: catId,
+          cardId: cardId,
+          date: startCycle.start,
+          recurrence: Recurrence.monthly,
+          endDate: end,
+        ),
+      );
+    }
+
     return s.addExpense(
       Expense(
-        name: item.name,
-        cents: item.cents,
+        name: finalName,
+        cents: totalCents,
         categoryId: catId,
-        cardId: matchedCard?.id,
-        date: item.timestamp,
+        cardId: cardId,
+        date: date,
       ),
     );
   }

@@ -297,8 +297,10 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
             trailing: _val(
               c,
               e.isRecurring
-                  ? (e.endDate != null ? 'Parcelado / até data' : 'Recorrente')
-                  : 'Único',
+                  ? (e.endDate != null
+                        ? 'Parcelado (${totalInstallments}x)'
+                        : 'Fixo mensal')
+                  : 'À vista',
             ),
           ),
           _Row('Categoria', trailing: _val(c, cat.label)),
@@ -340,7 +342,7 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Progresso até acabar',
+                          'Parcelas pagas',
                           style: T.small.copyWith(color: c.textSecondary),
                         ),
                       ),

@@ -75,3 +75,23 @@ class Cycle {
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 bool sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// Retorna o último dia do N-ésimo ciclo a partir de [startDate] (inclusivo),
+/// usado para registrar compras parceladas em [installments]x como recorrentes com fim automático.
+DateTime endDateForInstallments(
+  DateTime startDate,
+  int installments,
+  int startDay,
+) {
+  final count = installments.clamp(1, 96);
+  final first = Cycle.of(startDate, startDay);
+  final last = Cycle.fromKey(first.key + (count - 1), startDay);
+  return DateTime(last.end.year, last.end.month, last.end.day - 1);
+}
+
+/// Quantidade total de ciclos (parcelas) entre [startDate] e [endDate], inclusivo.
+int installmentsBetween(DateTime startDate, DateTime endDate, int startDay) {
+  final first = Cycle.of(startDate, startDay);
+  final last = Cycle.of(endDate, startDay);
+  return (last.key - first.key + 1).clamp(1, 999);
+}

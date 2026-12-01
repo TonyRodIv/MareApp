@@ -19,6 +19,7 @@ import '../widgets/motion.dart';
 import '../widgets/nav_keypad.dart';
 import 'ai_import.dart';
 import 'backup.dart';
+import 'bank_suggestions.dart';
 import 'box_form.dart';
 import 'cards.dart';
 import 'insights.dart';
@@ -630,6 +631,24 @@ class SettingsScreen extends StatelessWidget {
               ),
               onTap: () => s.setExperimental(profileHeader: !d.expProfileHeader),
             ),
+            if (isAndroidNative)
+              _Row(
+                icon: LucideIcons.radio,
+                title: 'Notificação ao vivo (Now Bar)',
+                trailing: CupertinoSwitch(
+                  value: d.expLiveNotifications,
+                  activeTrackColor: c.primary,
+                  onChanged: (v) {
+                    s.setExperimental(liveNotifications: v);
+                    BankNotifications.setLiveEnabled(v);
+                  },
+                ),
+                onTap: () {
+                  final next = !d.expLiveNotifications;
+                  s.setExperimental(liveNotifications: next);
+                  BankNotifications.setLiveEnabled(next);
+                },
+              ),
           ],
         ),
         const SectionHeader('Aplicativo'),
@@ -798,6 +817,19 @@ class SettingsScreen extends StatelessWidget {
                         await BankNotifications.openAccessSettings();
                         await Future.delayed(const Duration(milliseconds: 500));
                         await refresh();
+                      },
+                    ),
+                    ListRow(
+                      title: 'Gastos detectados pendentes',
+                      subtitle: 'Revisar, editar ou parcelar alertas recebidos',
+                      trailing: Icon(
+                        LucideIcons.chevronRight,
+                        size: 18,
+                        color: c.textTertiary,
+                      ),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        push(context, const BankSuggestionsScreen());
                       },
                     ),
                   ],

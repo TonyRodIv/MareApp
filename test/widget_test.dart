@@ -121,7 +121,8 @@ Future<void> runFlow(WidgetTester tester, Size size, double dpr) async {
   await tapText(tester, 'Continuar');
   await settle(tester, 700);
   expect(find.text('Quase lá'), findsOneWidget);
-  expect(find.text('Frequência do gasto'), findsOneWidget);
+  expect(find.text('Forma de pagamento'), findsOneWidget);
+  expect(find.text('Parcelado'), findsOneWidget);
   expect(find.text('Total'), findsOneWidget);
   await tester.drag(find.byType(ListView).first, const Offset(0, -120));
   await settle(tester, 300);

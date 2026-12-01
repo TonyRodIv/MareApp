@@ -31,6 +31,9 @@ class MainActivity : FlutterActivity() {
         if (act == MareWidgetStore.ACTION_ADD_EXPENSE) {
             pendingLaunchAction = act
             bankEventSink?.success("launch_add_expense")
+        } else if (act == BankSuggestionStore.ACTION_OPEN_SUGGESTIONS) {
+            pendingLaunchAction = act
+            bankEventSink?.success("launch_bank_suggestions")
         }
     }
 
@@ -145,6 +148,36 @@ class MainActivity : FlutterActivity() {
                         BankSuggestionStore.setEnabled(this, v)
                         result.success(true)
                     }
+                    "isLiveEnabled" -> result.success(BankSuggestionStore.isLiveEnabled(this))
+                    "setLiveEnabled" -> {
+                        val v = call.argument<Boolean>("enabled") ?: false
+                        BankSuggestionStore.setLiveEnabled(this, v)
+                        result.success(true)
+                    }
+                    "openPromotedSettings" -> {
+                        val opened = try {
+                            startActivity(
+                                Intent("android.settings.MANAGE_APP_PROMOTED_NOTIFICATIONS").apply {
+                                    data = Uri.fromParts("package", packageName, null)
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                            true
+                        } catch (_: Exception) {
+                            try {
+                                startActivity(
+                                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    }
+                                )
+                                true
+                            } catch (_: Exception) {
+                                false
+                            }
+                        }
+                        result.success(opened)
+                    }
                     "hasAccess" -> result.success(hasNotificationListenerAccess())
                     "hasPostPermission" -> {
                         val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -188,6 +221,10 @@ class MainActivity : FlutterActivity() {
                     "dismissPending" -> {
                         val id = call.argument<String>("id")
                         if (id != null) BankSuggestionStore.dismissById(this, id)
+                        result.success(true)
+                    }
+                    "clearPending" -> {
+                        BankSuggestionStore.clearAllPending(this)
                         result.success(true)
                     }
                     "consumeApproved" -> result.success(BankSuggestionStore.consumeApproved(this))

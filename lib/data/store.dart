@@ -142,9 +142,16 @@ class Store extends ChangeNotifier {
     _commit();
   }
 
-  void setExperimental({bool? splitExpenses, bool? profileHeader}) {
+  void setExperimental({
+    bool? splitExpenses,
+    bool? profileHeader,
+    bool? liveNotifications,
+  }) {
     if (splitExpenses != null) data.expSplitExpenses = splitExpenses;
     if (profileHeader != null) data.expProfileHeader = profileHeader;
+    if (liveNotifications != null) {
+      data.expLiveNotifications = liveNotifications;
+    }
     _commit();
   }
 

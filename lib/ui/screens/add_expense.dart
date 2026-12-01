@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../data/brands.dart';
 import '../../data/models.dart';
 import '../../data/store.dart';
+import '../../data/validation.dart';
 import '../widgets/kit.dart';
 import '../widgets/motion.dart';
 import '../widgets/nav_keypad.dart';
@@ -48,6 +49,10 @@ class AddExpenseFlow extends StatefulWidget {
   State<AddExpenseFlow> createState() => _AddExpenseFlowState();
 }
 
+enum _ExpenseFreqMode { once, installment, monthly }
+
+const _kQuickInstallmentCounts = [2, 3, 4, 5, 6, 8, 10, 12];
+
 class _AddExpenseFlowState extends State<AddExpenseFlow> {
   final _amount = AmountController();
   final _name = TextEditingController();
@@ -57,7 +62,9 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
   bool _forward = true;
   late String _category = widget.initialCategoryId ?? 'outros';
   late bool _categoryTouched = widget.initialCategoryId != null;
-  Recurrence _rec = Recurrence.once;
+  _ExpenseFreqMode _freqMode = _ExpenseFreqMode.once;
+  int _installments = 3;
+  bool _divideTotalInInstallments = true;
   DateTime _date = DateTime.now();
   DateTime? _end;
   late String? _cardId = widget.initialCardId;
@@ -131,15 +138,31 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
 
   void _save() {
     final s = context.storeRead;
+    final startDay = s.data.cycleStartDay;
+    final isRecurring = _freqMode != _ExpenseFreqMode.once;
+    final instCount = _installments.clamp(2, 48);
+    final perCents = _freqMode == _ExpenseFreqMode.installment &&
+            _divideTotalInInstallments
+        ? (_amount.value / instCount).round().clamp(1, MoneyLimits.maxCents)
+        : _amount.value;
+    final endDate = switch (_freqMode) {
+      _ExpenseFreqMode.once => null,
+      _ExpenseFreqMode.installment => endDateForInstallments(
+        _date,
+        instCount,
+        startDay,
+      ),
+      _ExpenseFreqMode.monthly => _end,
+    };
     final err = s.addExpense(
       Expense(
         name: _name.text.trim(),
-        cents: _amount.value,
+        cents: perCents,
         categoryId: _category,
         cardId: _cardId,
-        date: _rec == Recurrence.monthly ? s.f.cycleOf(_date).start : _date,
-        recurrence: _rec,
-        endDate: _rec == Recurrence.monthly ? _end : null,
+        date: isRecurring ? s.f.cycleOf(_date).start : _date,
+        recurrence: isRecurring ? Recurrence.monthly : Recurrence.once,
+        endDate: endDate,
       ),
     );
     if (err != null) {
@@ -148,7 +171,12 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
     }
     HapticFeedback.mediumImpact();
     Navigator.pop(context);
-    toast(context, 'Gasto salvo');
+    toast(
+      context,
+      _freqMode == _ExpenseFreqMode.installment
+          ? 'Parcelado em ${instCount}x salvo'
+          : 'Gasto salvo',
+    );
   }
 
   static const _titles = [
@@ -572,11 +600,25 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
     final dateText = sameDay(_date, DateTime.now())
         ? 'Hoje · ${dfFull.format(_date)}'
         : dfFull.format(_date);
-    final freqText = _rec == Recurrence.once
-        ? 'Único'
-        : (_end == null
-              ? 'Todo ciclo'
-              : 'Até ${DateFormat('MM/yy').format(_end!)}');
+    final startDay = s.data.cycleStartDay;
+    final instCount = _installments.clamp(2, 48);
+    final instEnd = endDateForInstallments(_date, instCount, startDay);
+    final perCents = _freqMode == _ExpenseFreqMode.installment &&
+            _divideTotalInInstallments
+        ? (_amount.value / instCount).round().clamp(1, MoneyLimits.maxCents)
+        : _amount.value;
+    final totalPurchaseCents = _freqMode == _ExpenseFreqMode.installment &&
+            !_divideTotalInInstallments
+        ? perCents * instCount
+        : _amount.value;
+    final freqText = switch (_freqMode) {
+      _ExpenseFreqMode.once => 'À vista',
+      _ExpenseFreqMode.installment =>
+        '${instCount}x · até ${DateFormat('MM/yy').format(instEnd)}',
+      _ExpenseFreqMode.monthly => _end == null
+          ? 'Fixo mensal'
+          : 'Até ${DateFormat('MM/yy').format(_end!)}',
+    };
 
     Widget receiptRow(String label, String value) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
@@ -678,44 +720,122 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      'Total',
+                      _freqMode == _ExpenseFreqMode.installment
+                          ? 'Parcela (${instCount}x)'
+                          : 'Total',
                       style: T.bodyStrong.copyWith(color: c.text),
                     ),
                     const Spacer(),
-                    MoneyText(_amount.value, style: T.title),
+                    MoneyText(
+                      _freqMode == _ExpenseFreqMode.installment
+                          ? perCents
+                          : _amount.value,
+                      style: T.title,
+                    ),
                   ],
                 ),
+                if (_freqMode == _ExpenseFreqMode.installment) ...[
+                  const SizedBox(height: 2),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      'Total da compra: ${fmtMoney(totalPurchaseCents)}',
+                      style: T.small.copyWith(color: c.textSecondary),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
         ),
         const SizedBox(height: Space.lg),
-        Reveal(index: 1, child: const FieldLabel('Frequência do gasto')),
+        Reveal(index: 1, child: const FieldLabel('Forma de pagamento')),
         Reveal(
           index: 1,
-          child: Segmented<Recurrence>(
-            value: _rec,
+          child: Segmented<_ExpenseFreqMode>(
+            value: _freqMode,
             options: const {
-              Recurrence.once: 'Único',
-              Recurrence.monthly: 'Recorrente',
+              _ExpenseFreqMode.once: 'À vista',
+              _ExpenseFreqMode.installment: 'Parcelado',
+              _ExpenseFreqMode.monthly: 'Fixo mensal',
             },
-            onChanged: (r) => setState(() => _rec = r),
+            onChanged: (m) => setState(() => _freqMode = m),
           ),
         ),
         const SizedBox(height: 8),
         BlurSwitcher(
           child: Text(
-            _rec == Recurrence.once
-                ? 'Conta só no ciclo da data do gasto.'
-                : 'Repete todo ciclo até você encerrar.',
-            key: ValueKey(_rec),
+            switch (_freqMode) {
+              _ExpenseFreqMode.once => 'Conta só no ciclo da data da compra.',
+              _ExpenseFreqMode.installment =>
+                'Lança a parcela automaticamente por $instCount ciclos e encerra sozinho.',
+              _ExpenseFreqMode.monthly =>
+                'Assinatura ou conta que repete todo ciclo até você encerrar.',
+            },
+            key: ValueKey('${_freqMode.name}_$instCount'),
             style: T.small.copyWith(color: c.textSecondary),
           ),
         ),
+        if (_freqMode == _ExpenseFreqMode.installment) ...[
+          const SizedBox(height: Space.base),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Quantidade: ${instCount}x de ${fmtMoney(perCents)}',
+                  style: T.labelStrong.copyWith(color: c.text),
+                ),
+              ),
+              RoundIconButton(
+                LucideIcons.minus,
+                size: 34,
+                bg: c.card,
+                label: 'Menos parcelas',
+                onTap: _installments > 2
+                    ? () => setState(() => _installments--)
+                    : null,
+              ),
+              const SizedBox(width: 6),
+              RoundIconButton(
+                LucideIcons.plus,
+                size: 34,
+                bg: c.card,
+                label: 'Mais parcelas',
+                onTap: _installments < 48
+                    ? () => setState(() => _installments++)
+                    : null,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final n in _kQuickInstallmentCounts)
+                ChipButton(
+                  '${n}x',
+                  selected: _installments == n,
+                  onTap: () => setState(() => _installments = n),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Segmented<bool>(
+            value: _divideTotalInInstallments,
+            options: const {
+              true: 'Dividir valor total',
+              false: 'Já é valor da parcela',
+            },
+            onChanged: (v) => setState(() => _divideTotalInInstallments = v),
+          ),
+        ],
         const SizedBox(height: Space.base),
         Reveal(
           index: 2,
-          child: FieldLabel(_rec == Recurrence.once ? 'Quando' : 'Começa em'),
+          child: FieldLabel(
+            _freqMode == _ExpenseFreqMode.once ? 'Quando' : 'Começa em',
+          ),
         ),
         Reveal(
           index: 2,
@@ -739,7 +859,7 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
             ),
           ),
         ),
-        if (_rec == Recurrence.monthly) ...[
+        if (_freqMode == _ExpenseFreqMode.monthly) ...[
           const SizedBox(height: 14),
           const FieldLabel('Termina em (opcional)'),
           SelectField(
@@ -867,12 +987,37 @@ class _ExpenseFormState extends State<ExpenseForm> {
   late final _amount = AmountController(_e.cents);
   late final _name = TextEditingController(text: _e.name);
   bool _typing = false;
+  late _ExpenseFreqMode _freqMode = !_e.isRecurring
+      ? _ExpenseFreqMode.once
+      : (_e.endDate != null
+            ? _ExpenseFreqMode.installment
+            : _ExpenseFreqMode.monthly);
+  int _installments = 2;
+  bool _modeInitialized = false;
 
   @override
   void initState() {
     super.initState();
     _amount.addListener(() => setState(() {}));
     _name.addListener(() => setState(() {}));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_modeInitialized) {
+      final startDay = context.storeRead.data.cycleStartDay;
+      if (_e.isRecurring && _e.endDate != null) {
+        _installments = installmentsBetween(
+          _e.date,
+          _e.endDate!,
+          startDay,
+        ).clamp(2, 48);
+      } else {
+        _installments = 3;
+      }
+      _modeInitialized = true;
+    }
   }
 
   @override
@@ -1032,25 +1177,126 @@ class _ExpenseFormState extends State<ExpenseForm> {
             ],
           ),
           const SizedBox(height: Space.base),
-          const FieldLabel('Frequência do gasto'),
-          Segmented<Recurrence>(
-            value: _e.recurrence,
+          const FieldLabel('Forma de pagamento'),
+          Segmented<_ExpenseFreqMode>(
+            value: _freqMode,
             trackColor: fieldBg,
             options: const {
-              Recurrence.once: 'Único',
-              Recurrence.monthly: 'Recorrente',
+              _ExpenseFreqMode.once: 'À vista',
+              _ExpenseFreqMode.installment: 'Parcelado',
+              _ExpenseFreqMode.monthly: 'Fixo mensal',
             },
-            onChanged: (r) => setState(() => _e.recurrence = r),
+            onChanged: (m) => setState(() {
+              _freqMode = m;
+              _e.recurrence = m == _ExpenseFreqMode.once
+                  ? Recurrence.once
+                  : Recurrence.monthly;
+              if (m == _ExpenseFreqMode.installment) {
+                _e.endDate = endDateForInstallments(
+                  _e.date,
+                  _installments,
+                  s.data.cycleStartDay,
+                );
+              } else if (m == _ExpenseFreqMode.once) {
+                _e.endDate = null;
+              }
+            }),
           ),
           const SizedBox(height: 8),
           Text(
-            _e.isRecurring
-                ? 'Repete todo ciclo. Se mudar o valor, os meses anteriores continuam com o valor antigo.'
-                : 'Conta só no ciclo da data do gasto.',
+            switch (_freqMode) {
+              _ExpenseFreqMode.once => 'Conta só no ciclo da data da compra.',
+              _ExpenseFreqMode.installment =>
+                'Valor acima é o de cada parcela (${_installments}x · total ${fmtMoney(_amount.value * _installments)}).',
+              _ExpenseFreqMode.monthly =>
+                'Repete todo ciclo. Se mudar o valor, os meses anteriores mantêm o valor antigo.',
+            },
             style: T.small.copyWith(color: c.textSecondary),
           ),
+          if (_freqMode == _ExpenseFreqMode.installment) ...[
+            const SizedBox(height: Space.md),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Parcelas: ${_installments}x · até ${DateFormat('MM/yyyy').format(endDateForInstallments(_e.date, _installments, s.data.cycleStartDay))}',
+                    style: T.labelStrong.copyWith(color: c.text),
+                  ),
+                ),
+                RoundIconButton(
+                  LucideIcons.minus,
+                  size: 34,
+                  bg: fieldBg,
+                  label: 'Menos parcelas',
+                  onTap: _installments > 2
+                      ? () => setState(() {
+                          _installments--;
+                          _e.endDate = endDateForInstallments(
+                            _e.date,
+                            _installments,
+                            s.data.cycleStartDay,
+                          );
+                        })
+                      : null,
+                ),
+                const SizedBox(width: 6),
+                RoundIconButton(
+                  LucideIcons.plus,
+                  size: 34,
+                  bg: fieldBg,
+                  label: 'Mais parcelas',
+                  onTap: _installments < 48
+                      ? () => setState(() {
+                          _installments++;
+                          _e.endDate = endDateForInstallments(
+                            _e.date,
+                            _installments,
+                            s.data.cycleStartDay,
+                          );
+                        })
+                      : null,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final n in _kQuickInstallmentCounts)
+                  ChipButton(
+                    '${n}x',
+                    bg: fieldBg,
+                    selected: _installments == n,
+                    onTap: () => setState(() {
+                      _installments = n;
+                      _e.endDate = endDateForInstallments(
+                        _e.date,
+                        _installments,
+                        s.data.cycleStartDay,
+                      );
+                    }),
+                  ),
+              ],
+            ),
+            if (_amount.value >= _installments * 2) ...[
+              const SizedBox(height: 10),
+              ChipButton(
+                'Dividir valor acima em ${_installments}x (${fmtMoney((_amount.value / _installments).round())}/mês)',
+                bg: fieldBg,
+                selected: false,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  _amount.value = (_amount.value / _installments).round().clamp(
+                    1,
+                    MoneyLimits.maxCents,
+                  );
+                },
+              ),
+            ],
+          ],
           const SizedBox(height: Space.base),
-          FieldLabel(_e.isRecurring ? 'Começa em' : 'Data'),
+          FieldLabel(_freqMode == _ExpenseFreqMode.once ? 'Data' : 'Começa em'),
           SelectField(
             bg: fieldBg,
             leading: Icon(
@@ -1065,14 +1311,20 @@ class _ExpenseFormState extends State<ExpenseForm> {
               _e.date,
               (d) => setState(() {
                 _e.date = d;
-                if (_e.endDate != null &&
+                if (_freqMode == _ExpenseFreqMode.installment) {
+                  _e.endDate = endDateForInstallments(
+                    d,
+                    _installments,
+                    s.data.cycleStartDay,
+                  );
+                } else if (_e.endDate != null &&
                     dateOnly(_e.endDate!).isBefore(dateOnly(d))) {
                   _e.endDate = d;
                 }
               }),
             ),
           ),
-          if (_e.isRecurring) ...[
+          if (_freqMode == _ExpenseFreqMode.monthly) ...[
             const SizedBox(height: 14),
             const FieldLabel('Termina em (opcional)'),
             SelectField(
@@ -1123,11 +1375,24 @@ class _ExpenseFormState extends State<ExpenseForm> {
   }
 
   void _save() {
+    final s = context.storeRead;
     _e
       ..name = _name.text.trim()
-      ..cents = _amount.value;
-    if (!_e.isRecurring) _e.endDate = null;
-    final err = context.storeRead.updateExpense(
+      ..cents = _amount.value
+      ..recurrence = _freqMode == _ExpenseFreqMode.once
+          ? Recurrence.once
+          : Recurrence.monthly;
+    if (_freqMode == _ExpenseFreqMode.once) {
+      _e.endDate = null;
+    } else if (_freqMode == _ExpenseFreqMode.installment) {
+      _e.date = s.f.cycleOf(_e.date).start;
+      _e.endDate = endDateForInstallments(
+        _e.date,
+        _installments,
+        s.data.cycleStartDay,
+      );
+    }
+    final err = s.updateExpense(
       _e,
       onSplit: widget.onSplit,
     );

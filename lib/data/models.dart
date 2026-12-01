@@ -715,6 +715,7 @@ class AppData {
   /// Recursos experimentais ativados nas Configurações.
   bool expSplitExpenses;
   bool expProfileHeader;
+  bool expLiveNotifications;
 
   /// Divisões de gastos entre pessoas.
   List<SplitBill> splitBills;
@@ -735,6 +736,7 @@ class AppData {
     this.dismissedBoxTip = false,
     this.expSplitExpenses = false,
     this.expProfileHeader = false,
+    this.expLiveNotifications = false,
     List<SalaryEntry>? salaries,
     List<Expense>? expenses,
     List<Caixinha>? boxes,
@@ -773,6 +775,7 @@ class AppData {
     'dismissedBoxTip': dismissedBoxTip,
     'expSplitExpenses': expSplitExpenses,
     'expProfileHeader': expProfileHeader,
+    'expLiveNotifications': expLiveNotifications,
     'salaries': salaries.map((e) => e.toJson()).toList(),
     'expenses': expenses.map((e) => e.toJson()).toList(),
     'boxes': boxes.map((e) => e.toJson()).toList(),
@@ -805,6 +808,7 @@ class AppData {
       dismissedBoxTip: j['dismissedBoxTip'] == true,
       expSplitExpenses: j['expSplitExpenses'] == true,
       expProfileHeader: j['expProfileHeader'] == true,
+      expLiveNotifications: j['expLiveNotifications'] == true,
       salaries: list('salaries', SalaryEntry.fromJson),
       expenses: list('expenses', Expense.fromJson),
       boxes: list('boxes', Caixinha.fromJson),
