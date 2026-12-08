@@ -1018,9 +1018,7 @@ class IconBadge extends StatelessWidget {
     final fill = solid
         ? color
         : color.withValues(alpha: c.isDark ? 0.18 : 0.14);
-    final fg = solid
-        ? onColor(color, light: Palette.neutral0, dark: const Color(0xFF0A0A0A))
-        : c.tone(color);
+    final fg = solid ? const Color(0xFF0A0A0A) : c.tone(color);
     return Container(
       width: size,
       height: size,

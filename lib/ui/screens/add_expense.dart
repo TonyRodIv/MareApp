@@ -450,8 +450,8 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
       case 1:
         final recents = context.storeRead.recentNames();
         final suggestions = recents.isNotEmpty
-            ? recents.map((e) => e.key).take(6).toList()
-            : const ['Mercado', 'Uber', 'iFood', 'Farmácia', 'Lazer'];
+            ? recents.map((e) => e.key).take(4).toList()
+            : const ['Mercado', 'Uber', 'iFood', 'Farmácia'];
         final previewCat = categoryById(_category);
         return LayoutBuilder(
           builder: (ctx, constraints) => SingleChildScrollView(

@@ -689,7 +689,7 @@ class _BankSuggestionDetailSheetState
     final endPreview = effInst > 1
         ? endDateForInstallments(_date, effInst, s.data.cycleStartDay)
         : null;
-    final recentSuggestions = s.recentNames(limit: 6);
+    final recentSuggestions = s.recentNames(limit: 4);
     final logoName = _name.text.trim().isEmpty
         ? widget.item.bankName
         : _name.text.trim();
