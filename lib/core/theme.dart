@@ -242,6 +242,12 @@ class AccentThemeSpec {
 /// atmosféricos próprios e pares harmônicos para os botões da Carteira).
 const accentThemes = <AccentThemeSpec>[
   AccentThemeSpec(
+    name: 'Contaí',
+    primary: Color(0xFF5E5CE6),
+    secondaryGlow: Color(0xFF30D158),
+    radialCenter: Alignment(-0.88, -0.85),
+  ),
+  AccentThemeSpec(
     name: 'Maré',
     primary: Color(0xFF30B0C7),
     secondaryGlow: Color(0xFFFF9500),
@@ -549,8 +555,14 @@ class AppColors {
     );
   }
 
-  static final dark = AppColors.fromSeed(Palette.teal.s500, Brightness.dark);
-  static final light = AppColors.fromSeed(Palette.teal.s500, Brightness.light);
+  static final dark = AppColors.fromSeed(
+    const Color(0xFF5E5CE6),
+    Brightness.dark,
+  );
+  static final light = AppColors.fromSeed(
+    const Color(0xFF5E5CE6),
+    Brightness.light,
+  );
 
   @override
   bool operator ==(Object other) =>

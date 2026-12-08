@@ -222,13 +222,21 @@ class _OnboardingState extends State<Onboarding> {
                     const SizedBox(height: Space.sm),
                   Expanded(
                     child: AnimatedSwitcher(
-                      // Entra devagar e assenta (ease-out expo); a tela que sai some
-                      // mais rápido para não competir com a que chega.
-                      duration: const Duration(milliseconds: 480),
-                      reverseDuration: const Duration(milliseconds: 200),
+                      duration: const Duration(milliseconds: 360),
+                      reverseDuration: const Duration(milliseconds: 160),
                       switchInCurve: easeOutExpo,
                       switchOutCurve: Curves.easeInCubic,
+                      layoutBuilder: (currentChild, previousChildren) => Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          ...previousChildren,
+                          if (currentChild != null) currentChild,
+                        ],
+                      ),
                       transitionBuilder: (child, anim) {
+                        if (reduceMotion(context)) {
+                          return FadeTransition(opacity: anim, child: child);
+                        }
                         final incoming = child.key == ValueKey(_step);
                         final dir = (_forward ? 1 : -1) * (incoming ? 1 : -1);
                         return AnimatedBuilder(
@@ -237,11 +245,13 @@ class _OnboardingState extends State<Onboarding> {
                           builder: (_, ch) {
                             final t = anim.value;
                             return Opacity(
-                              opacity: clampOpacity(t * 1.4),
+                              opacity: clampOpacity(
+                                incoming ? t * 1.45 : t * 1.1,
+                              ),
                               child: Transform.translate(
-                                offset: Offset(64.0 * dir * (1 - t), 0),
+                                offset: Offset(36.0 * dir * (1 - t), 0),
                                 child: Transform.scale(
-                                  scale: 0.96 + 0.04 * t,
+                                  scale: incoming ? (0.98 + 0.02 * t) : 1.0,
                                   child: ch,
                                 ),
                               ),
@@ -256,19 +266,24 @@ class _OnboardingState extends State<Onboarding> {
                     ),
                   ),
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 320),
-                    reverseDuration: const Duration(milliseconds: 140),
+                    duration: const Duration(milliseconds: 260),
+                    reverseDuration: const Duration(milliseconds: 120),
                     switchInCurve: easeOutExpo,
-                    transitionBuilder: (child, anim) => FadeTransition(
-                      opacity: anim,
-                      child: SlideTransition(
-                        position: Tween(
-                          begin: const Offset(0, 0.12),
-                          end: Offset.zero,
-                        ).animate(anim),
-                        child: child,
-                      ),
-                    ),
+                    transitionBuilder: (child, anim) {
+                      if (reduceMotion(context)) {
+                        return FadeTransition(opacity: anim, child: child);
+                      }
+                      return FadeTransition(
+                        opacity: anim,
+                        child: SlideTransition(
+                          position: Tween(
+                            begin: const Offset(0, 0.08),
+                            end: Offset.zero,
+                          ).animate(anim),
+                          child: child,
+                        ),
+                      );
+                    },
                     child: KeyedSubtree(
                       key: ValueKey('bar-$_step-${_avatarPath != null}'),
                       child: _bottomBar(context),
@@ -420,68 +435,142 @@ class _OnboardingState extends State<Onboarding> {
     final c = context.c;
     switch (_step) {
       case 0:
-        return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                MareMark(size: 28),
-                SizedBox(width: Space.sm),
-                MareWordmark(size: 24),
-              ],
-            ),
-            const Spacer(),
-            const _WelcomeShowcase(),
-            const Spacer(),
-            Reveal(
-              index: 1,
-              child: Text(
-                'Seu dinheiro no\nritmo do seu ciclo',
-                textAlign: TextAlign.center,
-                style: T.display.copyWith(color: c.text),
+        return LayoutBuilder(
+          builder: (ctx, constraints) => SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const SizedBox(height: Space.sm),
+                  Reveal(
+                    index: 0,
+                    dy: 4,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MareMark(size: 30),
+                            SizedBox(width: Space.sm),
+                            MareWordmark(size: 24),
+                          ],
+                        ),
+                        const SizedBox(width: Space.sm),
+                        Flexible(
+                          child: Tag(
+                            'Privado',
+                            bg: c.primarySoft,
+                            fg: c.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: Space.lg),
+                  Reveal(
+                    index: 1,
+                    child: Column(
+                      children: [
+                        Text(
+                          'Seu dinheiro no\nritmo do seu ciclo',
+                          textAlign: TextAlign.center,
+                          style: T.display.copyWith(color: c.text),
+                        ),
+                        const SizedBox(height: Space.sm),
+                        Text(
+                          'Saiba exatamente quanto pode gastar hoje sem apertos no fim do mês.',
+                          textAlign: TextAlign.center,
+                          style: T.label.copyWith(color: c.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: Space.lg),
+                  const _WelcomeShowcase(),
+                  const SizedBox(height: Space.lg),
+                  Reveal(
+                    index: 3,
+                    child: Column(
+                      children: [
+                        _WelcomePillar(
+                          icon: LucideIcons.gauge,
+                          color: c.primary,
+                          title: 'Ritmo diário automático',
+                          subtitle:
+                              'Atualiza em tempo real a cada gasto registrado.',
+                        ),
+                        const SizedBox(height: Space.md),
+                        _WelcomePillar(
+                          icon: LucideIcons.bellRing,
+                          color: c.positive,
+                          title: 'Gastos detectados do banco',
+                          subtitle:
+                              'Captura compras no cartão, Pix e carteira digital.',
+                        ),
+                        const SizedBox(height: Space.md),
+                        _WelcomePillar(
+                          icon: LucideIcons.piggyBank,
+                          color: c.primary,
+                          title: 'Caixinhas, parcelas e divisão',
+                          subtitle:
+                              'Metas separadas e contas da casa em um só lugar.',
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: Space.base),
+                ],
               ),
             ),
-            const SizedBox(height: Space.md),
-            Reveal(
-              index: 2,
-              child: Text(
-                'Saldo livre, gastos detectados e parcelas sob controle em menos de 1 minuto.',
-                textAlign: TextAlign.center,
-                style: T.label.copyWith(color: c.textSecondary),
-              ),
-            ),
-            const SizedBox(height: Space.lg),
-          ],
+          ),
         );
 
       case 1:
         return _question(
           context,
           'Como podemos te chamar?',
-          child: CupertinoTextField(
-            controller: _name,
-            focusNode: _nameFocus,
-            textAlign: TextAlign.center,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
-            onSubmitted: (_) => _canNext ? _go(1) : null,
-            maxLength: 30,
-            placeholder: 'Seu nome',
-            keyboardAppearance: c.brightness,
-            cursorColor: c.primary,
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.base,
-              vertical: Space.base,
-            ),
-            style: T.pageTitle.copyWith(color: c.text),
-            placeholderStyle: T.pageTitle.copyWith(
-              color: c.textTertiary,
-            ),
-            decoration: BoxDecoration(
-              color: c.card,
-              borderRadius: BorderRadius.circular(Space.radiusField),
-            ),
+          subtitle: 'Seu nome aparece na carteira e nos resumos do ciclo.',
+          child: Column(
+            children: [
+              CupertinoTextField(
+                controller: _name,
+                focusNode: _nameFocus,
+                textAlign: TextAlign.center,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                onSubmitted: (_) => _canNext ? _go(1) : null,
+                maxLength: 30,
+                placeholder: 'Seu nome',
+                keyboardAppearance: c.brightness,
+                cursorColor: c.primary,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.base,
+                  vertical: Space.base,
+                ),
+                style: T.pageTitle.copyWith(color: c.text),
+                placeholderStyle: T.pageTitle.copyWith(
+                  color: c.textTertiary,
+                ),
+                decoration: BoxDecoration(
+                  color: c.card,
+                  borderRadius: BorderRadius.circular(Space.radiusField),
+                ),
+              ),
+              const SizedBox(height: Space.md),
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: _firstName().isNotEmpty ? 1.0 : 0.0,
+                child: Text(
+                  _firstName().isNotEmpty
+                      ? 'Prazer, ${_firstName()}!'
+                      : ' ',
+                  style: T.labelStrong.copyWith(color: c.positive),
+                ),
+              ),
+            ],
           ),
         );
 
@@ -943,10 +1032,14 @@ class _OnboardingState extends State<Onboarding> {
                     width: 76,
                     height: 76,
                     decoration: BoxDecoration(
-                      color: c.primarySoft,
+                      color: c.positiveSoft,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(LucideIcons.check, color: c.primary, size: 34),
+                    child: Icon(
+                      LucideIcons.check,
+                      color: c.positive,
+                      size: 34,
+                    ),
                   ),
           ),
         ),
@@ -1077,7 +1170,7 @@ class _OnboardingState extends State<Onboarding> {
   }
 }
 
-/// Composição visual limpa da tela de boas-vindas (sem ornamentos flutuantes).
+/// Composição visual rica da tela de boas-vindas alinhada à marca Contaí.
 class _WelcomeShowcase extends StatelessWidget {
   const _WelcomeShowcase();
 
@@ -1086,28 +1179,28 @@ class _WelcomeShowcase extends StatelessWidget {
     final c = context.c;
     return SpringBuilder(
       value: 1,
-      from: 0.90,
+      from: 0.92,
       spring: Springs.body,
       builder: (_, t, _) => Transform.scale(
         scale: t,
         child: Container(
           width: double.infinity,
-          constraints: const BoxConstraints(maxWidth: 340),
+          constraints: const BoxConstraints(maxWidth: 380),
           padding: const EdgeInsets.all(Space.gutter),
           decoration: ShapeDecoration(
             color: c.card,
             shadows: [
               BoxShadow(
                 color: Palette.neutral950.withValues(
-                  alpha: c.isDark ? 0.42 : 0.07,
+                  alpha: c.isDark ? 0.44 : 0.08,
                 ),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
+                blurRadius: 28,
+                offset: const Offset(0, 12),
               ),
             ],
             shape: RoundedSuperellipseBorder(
               borderRadius: BorderRadius.circular(Space.radiusCard),
-              side: BorderSide(color: c.border.withValues(alpha: 0.7)),
+              side: BorderSide(color: c.primary.withValues(alpha: 0.25)),
             ),
           ),
           child: Column(
@@ -1116,51 +1209,82 @@ class _WelcomeShowcase extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  MareMark(size: 28, onDark: c.isDark),
+                  MareMark(size: 26, onDark: c.isDark),
                   const SizedBox(width: Space.sm),
                   Expanded(
                     child: Text(
-                      'Saldo livre do ciclo',
+                      'Ciclo atual · 05 → 04',
                       style: T.small.copyWith(color: c.textSecondary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Tag('No ritmo', bg: c.positiveSoft, fg: c.positive),
+                  Tag('Em dia', bg: c.positiveSoft, fg: c.positive),
                 ],
               ),
               const SizedBox(height: Space.sm),
-              Text(
-                'R\$ 2.450,00',
-                style: T.display.copyWith(color: c.text),
+              SpringBuilder(
+                value: 245000,
+                from: 180000,
+                spring: Springs.settle,
+                builder: (_, v, _) => Text(
+                  'R\$ ${(v / 100).toStringAsFixed(2).replaceAll('.', ',')}',
+                  style: T.display.copyWith(color: c.text),
+                ),
               ),
-              const SizedBox(height: Space.base),
-              Container(
-                height: 1,
-                color: c.border.withValues(alpha: 0.35),
+              const SizedBox(height: 2),
+              Text(
+                'Saldo livre para gastar · ~R\$ 84/dia',
+                style: T.small.copyWith(color: c.textSecondary),
               ),
               const SizedBox(height: Space.md),
-              Row(
-                children: [
-                  Icon(LucideIcons.bellRing, size: 15, color: c.primary),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Text(
-                      'Detecta compras de bancos e carteiras',
-                      style: T.small.copyWith(color: c.textSecondary),
+              // Barra de ritmo do ciclo com degradê da marca Contaí (Índigo -> Menta).
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: Container(
+                  height: 7,
+                  width: double.infinity,
+                  color: c.surfaceLow,
+                  alignment: Alignment.centerLeft,
+                  child: SpringBuilder(
+                    value: 0.64,
+                    from: 0.12,
+                    spring: Springs.settle,
+                    builder: (_, p, _) => FractionallySizedBox(
+                      widthFactor: p.clamp(0.0, 1.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [c.primary, c.positive],
+                          ),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
                     ),
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.base),
               Row(
                 children: [
-                  Icon(LucideIcons.layers, size: 15, color: c.positive),
-                  const SizedBox(width: Space.sm),
                   Expanded(
-                    child: Text(
-                      'Parcelas, caixinhas e divisão da casa',
-                      style: T.small.copyWith(color: c.textSecondary),
+                    child: _ShowcaseStat(
+                      label: 'Caixinhas',
+                      value: 'R\$ 1.200',
+                      color: c.positive,
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 28,
+                    color: c.border.withValues(alpha: 0.35),
+                  ),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: _ShowcaseStat(
+                      label: 'Parcelas',
+                      value: '3 ativas',
+                      color: c.primary,
                     ),
                   ),
                 ],
@@ -1173,7 +1297,75 @@ class _WelcomeShowcase extends StatelessWidget {
   }
 }
 
-/// Barra de progresso linear fina no topo, estilo minimalista.
+class _ShowcaseStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  const _ShowcaseStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: T.tiny.copyWith(color: c.textTertiary)),
+        const SizedBox(height: 2),
+        Text(value, style: T.labelStrong.copyWith(color: color)),
+      ],
+    );
+  }
+}
+
+class _WelcomePillar extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  const _WelcomePillar({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final (bg, fg) = softActionTone(color, isDark: c.isDark);
+    return Row(
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: ShapeDecoration(
+            color: bg,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          child: Icon(icon, size: 18, color: fg),
+        ),
+        const SizedBox(width: Space.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: T.bodyStrong.copyWith(color: c.text)),
+              Text(subtitle, style: T.small.copyWith(color: c.textSecondary)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Barra de progresso linear fina no topo com física de mola.
 class _LinearProgress extends StatelessWidget {
   final double progress;
   final int step;
@@ -1199,15 +1391,16 @@ class _LinearProgress extends StatelessWidget {
           ),
         ),
         alignment: Alignment.centerLeft,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: progress.clamp(0.0, 1.0)),
-          duration: const Duration(milliseconds: 280),
-          curve: easeOutExpo,
+        child: SpringBuilder(
+          value: progress.clamp(0.0, 1.0),
+          spring: Springs.snappy,
           builder: (_, v, _) => FractionallySizedBox(
-            widthFactor: v,
+            widthFactor: v.clamp(0.0, 1.0),
             child: Container(
               decoration: ShapeDecoration(
-                color: c.primary,
+                gradient: LinearGradient(
+                  colors: [c.primary, c.positive],
+                ),
                 shape: RoundedSuperellipseBorder(
                   borderRadius: BorderRadius.circular(2),
                 ),

@@ -261,6 +261,15 @@ class BankNotifications {
     } catch (_) {}
   }
 
+  static Future<bool> canPostPromoted() async {
+    if (!isAndroidNative) return false;
+    try {
+      return await _ch.invokeMethod<bool>('canPostPromoted') ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
   static Future<void> openPromotedSettings() async {
     if (!isAndroidNative) return;
     try {

@@ -631,24 +631,51 @@ class SettingsScreen extends StatelessWidget {
               ),
               onTap: () => s.setExperimental(profileHeader: !d.expProfileHeader),
             ),
-            if (isAndroidNative)
+            if (isAndroidNative) ...[
               _Row(
                 icon: LucideIcons.radio,
                 title: 'Notificação ao vivo (Now Bar)',
                 trailing: CupertinoSwitch(
                   value: d.expLiveNotifications,
                   activeTrackColor: c.primary,
-                  onChanged: (v) {
+                  onChanged: (v) async {
                     s.setExperimental(liveNotifications: v);
-                    BankNotifications.setLiveEnabled(v);
+                    await BankNotifications.setLiveEnabled(v);
+                    if (v) {
+                      final ok = await BankNotifications.canPostPromoted();
+                      if (!ok && context.mounted) {
+                        toast(
+                          context,
+                          'Ative "Notificações ao vivo" para o Contaí',
+                        );
+                        await BankNotifications.openPromotedSettings();
+                      }
+                    }
                   },
                 ),
-                onTap: () {
+                onTap: () async {
                   final next = !d.expLiveNotifications;
                   s.setExperimental(liveNotifications: next);
-                  BankNotifications.setLiveEnabled(next);
+                  await BankNotifications.setLiveEnabled(next);
+                  if (next) {
+                    final ok = await BankNotifications.canPostPromoted();
+                    if (!ok && context.mounted) {
+                      toast(
+                        context,
+                        'Ative "Notificações ao vivo" para o Contaí',
+                      );
+                      await BankNotifications.openPromotedSettings();
+                    }
+                  }
                 },
               ),
+              if (d.expLiveNotifications)
+                _Row(
+                  icon: LucideIcons.slidersHorizontal,
+                  title: 'Permissão de Now Bar no sistema',
+                  onTap: BankNotifications.openPromotedSettings,
+                ),
+            ],
           ],
         ),
         const SectionHeader('Aplicativo'),

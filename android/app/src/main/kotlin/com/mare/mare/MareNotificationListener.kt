@@ -404,7 +404,7 @@ class MareNotificationListener : NotificationListenerService() {
         }
 
         builder
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_wallet)
             .setContentTitle(titleText)
             .setContentText(bodyText)
             .setStyle(Notification.BigTextStyle().bigText(bodyText))
@@ -434,6 +434,8 @@ class MareNotificationListener : NotificationListenerService() {
             builder
                 .setOngoing(true)
                 .setAutoCancel(false)
+                .setGroupSummary(false)
+                .setColorized(false)
                 .setCategory(Notification.CATEGORY_STATUS)
                 .addExtras(
                     Bundle().apply {
@@ -442,6 +444,14 @@ class MareNotificationListener : NotificationListenerService() {
                     }
                 )
             if (Build.VERSION.SDK_INT >= 36) {
+                try {
+                    val req = Notification.Builder::class.java.getMethod(
+                        "setRequestPromotedOngoing",
+                        Boolean::class.javaPrimitiveType,
+                    )
+                    req.invoke(builder, true)
+                } catch (_: Exception) {
+                }
                 try {
                     val m = Notification.Builder::class.java.getMethod(
                         "setShortCriticalText",

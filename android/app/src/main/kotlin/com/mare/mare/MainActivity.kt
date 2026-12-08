@@ -154,6 +154,22 @@ class MainActivity : FlutterActivity() {
                         BankSuggestionStore.setLiveEnabled(this, v)
                         result.success(true)
                     }
+                    "canPostPromoted" -> {
+                        val allowed = if (Build.VERSION.SDK_INT >= 36) {
+                            try {
+                                val nm = getSystemService(android.app.NotificationManager::class.java)
+                                val m = android.app.NotificationManager::class.java.getMethod(
+                                    "canPostPromotedNotifications"
+                                )
+                                (m.invoke(nm) as? Boolean) ?: true
+                            } catch (_: Exception) {
+                                true
+                            }
+                        } else {
+                            true
+                        }
+                        result.success(allowed)
+                    }
                     "openPromotedSettings" -> {
                         val opened = try {
                             startActivity(

@@ -30,7 +30,7 @@ Future<bool> openBankSuggestionSheet(
   return changed == true;
 }
 
-/// Card da Carteira (Home) alinhado ao sistema visual dos widgets do maré.
+/// Card da Carteira (Home) alinhado ao sistema visual dos widgets do Contaí.
 class BankSuggestionsHomeCard extends StatelessWidget {
   final List<BankSuggestion> suggestions;
   final VoidCallback onChanged;
@@ -208,6 +208,7 @@ class BankSuggestionsScreen extends StatefulWidget {
 class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
   List<BankSuggestion> _items = const [];
   bool _loading = true;
+  String? _bankFilter;
   StreamSubscription<String>? _sub;
 
   @override
@@ -275,8 +276,18 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
     final hidden = s.data.hideValues;
     final maxW = isWide(context) ? 760.0 : 640.0;
     final pad = sidePadding(context, maxWidth: maxW);
-    final totalCents = _items.fold<int>(0, (sum, e) => sum + e.cents);
+    final banks = <String>[
+      for (final item in _items)
+        if (item.bankName.trim().isNotEmpty) item.bankName.trim(),
+    ].toSet().toList()..sort();
+    final activeBank = banks.contains(_bankFilter) ? _bankFilter : null;
+    final visible = activeBank == null
+        ? _items
+        : _items.where((e) => e.bankName.trim() == activeBank).toList();
+    final totalCents = visible.fold<int>(0, (sum, e) => sum + e.cents);
     final (okBg, okFg) = softActionTone(c.positive, isDark: c.isDark);
+    final (clearBg, clearFg) = softActionTone(c.negative, isDark: c.isDark);
+    final chipBg = c.isDark ? c.cardAlt : c.surfaceLow;
     final timeFmt = DateFormat('dd/MM · HH:mm', 'pt_BR');
 
     return CupertinoPageScaffold(
@@ -319,10 +330,9 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                     children: [
                       LargeTitle('Gastos detectados', style: T.pageTitle),
                       Text(
-                        'Toque em um item para ver a notificação original, dar nome ou dividir em parcelas antes de salvar.',
+                        'Toque em um item para revisar, dar nome ou parcelar antes de salvar.',
                         style: T.small.copyWith(color: c.textSecondary),
                       ),
-                      const SizedBox(height: Space.base),
                       if (_loading)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: Space.xl),
@@ -330,7 +340,7 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                         )
                       else if (_items.isEmpty)
                         const Padding(
-                          padding: EdgeInsets.only(top: Space.lg),
+                          padding: EdgeInsets.only(top: Space.xl),
                           child: EmptyState(
                             icon: LucideIcons.bellRing,
                             title: 'Nenhum gasto pendente',
@@ -339,46 +349,77 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                           ),
                         )
                       else ...[
-                        AppCard(
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '${_items.length} ${_items.length == 1 ? 'gasto aguardando revisão' : 'gastos aguardando revisão'}',
-                                      style: T.small.copyWith(
-                                        color: c.textSecondary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    MoneyText(
-                                      totalCents,
-                                      hidden: hidden,
-                                      style: T.cardValue,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: Space.md),
-                              PillButton(
+                        const SizedBox(height: Space.lg),
+                        // Primeira seção diretamente na tela (sem card), alinhada à Carteira/Extrato.
+                        Text(
+                          '${visible.length} ${visible.length == 1 ? 'gasto aguardando revisão' : 'gastos aguardando revisão'}',
+                          style: T.label.copyWith(color: c.textSecondary),
+                        ),
+                        const SizedBox(height: 4),
+                        MoneyText(
+                          totalCents,
+                          hidden: hidden,
+                          style: T.hero.copyWith(fontSize: 40),
+                        ),
+                        const SizedBox(height: Space.base),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: PillButton(
                                 'Salvar todos',
                                 icon: LucideIcons.checkCheck,
-                                expand: false,
-                                height: 44,
+                                height: 48,
                                 background: okBg,
                                 foreground: okFg,
                                 onTap: _saveAll,
                               ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: Space.sm),
+                            PillButton(
+                              'Limpar',
+                              icon: LucideIcons.trash2,
+                              expand: false,
+                              height: 48,
+                              background: clearBg,
+                              foreground: clearFg,
+                              onTap: _confirmClearAll,
+                            ),
+                          ],
                         ),
-                        const SectionHeader('Pendentes'),
+                        if (banks.length > 1) ...[
+                          const SizedBox(height: Space.md),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                ChipButton(
+                                  'Todos (${_items.length})',
+                                  bg: chipBg,
+                                  selected: activeBank == null,
+                                  onTap: () => setState(() => _bankFilter = null),
+                                ),
+                                for (final bank in banks) ...[
+                                  const SizedBox(width: Space.sm),
+                                  ChipButton(
+                                    bank,
+                                    bg: chipBg,
+                                    selected: activeBank == bank,
+                                    onTap: () => setState(() => _bankFilter = bank),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: Space.sm),
+                        SectionHeader(
+                          activeBank == null ? 'Pendentes' : 'Pendentes · $activeBank',
+                        ),
                         ListGroup(
                           children: [
-                            for (final item in _items)
+                            for (var i = 0; i < visible.length; i++)
                               () {
+                                final item = visible[i];
                                 final catId = BankNotifications
                                     .suggestCategoryId(s, item.name);
                                 final cat = categoryById(catId);
@@ -387,83 +428,87 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                                     : item.name;
                                 final sub =
                                     '${item.sourceSubtitle} · ${timeFmt.format(item.timestamp)}';
-                                return ListRow(
-                                  leading: BrandLogo(
-                                    name: logoQuery,
-                                    icon: cat.icon,
-                                    color: cat.color,
-                                    size: 42,
-                                  ),
-                                  title: item.needsName
-                                      ? '${item.name} · Dar nome'
-                                      : item.name,
-                                  subtitle: sub,
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          MoneyText(
-                                            item.installments > 1
-                                                ? item.perInstallmentCents
-                                                : item.cents,
-                                            hidden: hidden,
-                                            style: T.bodyStrong,
-                                          ),
-                                          if (item.installments > 1)
-                                            Text(
-                                              '${item.installments}x · ${fmtMoney(item.cents, hidden: hidden)}',
-                                              style: T.tiny.copyWith(
-                                                color: c.textSecondary,
-                                              ),
+                                return Reveal(
+                                  index: i,
+                                  dy: 4,
+                                  child: ListRow(
+                                    leading: BrandLogo(
+                                      name: logoQuery,
+                                      icon: cat.icon,
+                                      color: cat.color,
+                                      size: 42,
+                                    ),
+                                    title: item.needsName
+                                        ? '${item.name} · Dar nome'
+                                        : item.name,
+                                    subtitle: sub,
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            MoneyText(
+                                              item.installments > 1
+                                                  ? item.perInstallmentCents
+                                                  : item.cents,
+                                              hidden: hidden,
+                                              style: T.bodyStrong,
                                             ),
-                                        ],
-                                      ),
-                                      const SizedBox(width: Space.sm),
-                                      RoundIconButton(
-                                        LucideIcons.check,
-                                        size: 34,
-                                        bg: okBg,
-                                        fg: okFg,
-                                        label: 'Salvar ${item.name}',
-                                        onTap: () async {
-                                          if (item.needsName) {
-                                            final changed =
-                                                await openBankSuggestionSheet(
-                                                  context,
-                                                  item,
-                                                );
-                                            if (changed) _reload();
-                                            return;
-                                          }
-                                          final err = BankNotifications
-                                              .saveSuggestion(s, item);
-                                          await BankNotifications
-                                              .dismissPending(item.id);
-                                          await _reload();
-                                          if (!context.mounted) return;
-                                          toast(
+                                            if (item.installments > 1)
+                                              Text(
+                                                '${item.installments}x · ${fmtMoney(item.cents, hidden: hidden)}',
+                                                style: T.tiny.copyWith(
+                                                  color: c.textSecondary,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        const SizedBox(width: Space.sm),
+                                        RoundIconButton(
+                                          LucideIcons.check,
+                                          size: 34,
+                                          bg: okBg,
+                                          fg: okFg,
+                                          label: 'Salvar ${item.name}',
+                                          onTap: () async {
+                                            if (item.needsName) {
+                                              final changed =
+                                                  await openBankSuggestionSheet(
+                                                    context,
+                                                    item,
+                                                  );
+                                              if (changed) _reload();
+                                              return;
+                                            }
+                                            final err = BankNotifications
+                                                .saveSuggestion(s, item);
+                                            await BankNotifications
+                                                .dismissPending(item.id);
+                                            await _reload();
+                                            if (!context.mounted) return;
+                                            toast(
+                                              context,
+                                              err ?? 'Salvo: ${item.name}',
+                                              icon: err == null
+                                                  ? LucideIcons.check
+                                                  : LucideIcons.triangleAlert,
+                                            );
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                    onTap: () async {
+                                      final changed =
+                                          await openBankSuggestionSheet(
                                             context,
-                                            err ?? 'Salvo: ${item.name}',
-                                            icon: err == null
-                                                ? LucideIcons.check
-                                                : LucideIcons.triangleAlert,
+                                            item,
                                           );
-                                        },
-                                      ),
-                                    ],
+                                      if (changed) _reload();
+                                    },
                                   ),
-                                  onTap: () async {
-                                    final changed =
-                                        await openBankSuggestionSheet(
-                                          context,
-                                          item,
-                                        );
-                                    if (changed) _reload();
-                                  },
                                 );
                               }(),
                           ],
@@ -681,14 +726,13 @@ class _BankSuggestionDetailSheetState
             const SizedBox(height: Space.md),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: Space.md,
-                vertical: Space.sm,
-              ),
-              decoration: ShapeDecoration(
-                color: fieldBg,
-                shape: RoundedSuperellipseBorder(
-                  borderRadius: BorderRadius.circular(16),
+              padding: const EdgeInsets.only(left: Space.md),
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(
+                    color: c.primary.withValues(alpha: 0.45),
+                    width: 2.5,
+                  ),
                 ),
               ),
               child: Row(
