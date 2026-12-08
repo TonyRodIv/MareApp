@@ -13,7 +13,7 @@ import '../../data/brands.dart';
 import '../../data/store.dart';
 import '../../core/color_engine.dart';
 import '../../core/theme.dart';
-import 'motion.dart' show BlurSwitcher, SpringBuilder, Springs, easeOutExpo;
+import 'motion.dart' show BlurSwitcher, SpringBuilder, Springs, easeOutExpo, reduceMotion;
 
 /// Informa às telas filhas dentro da `Shell` a largura ocupada pela barra lateral.
 class RailInsetScope extends InheritedWidget {
@@ -56,6 +56,7 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null || widget.onLongPress != null;
+    final reduced = reduceMotion(context);
     return Semantics(
       button: true,
       enabled: enabled,
@@ -73,12 +74,14 @@ class _PressableState extends State<Pressable> {
               },
         onLongPress: widget.onLongPress,
         child: AnimatedScale(
-          scale: _down ? widget.scale : 1,
-          duration: const Duration(milliseconds: 80),
+          scale: (!reduced && _down) ? widget.scale : 1,
+          duration: reduced ? Duration.zero : const Duration(milliseconds: 80),
           curve: Curves.easeOut,
           child: AnimatedOpacity(
             opacity: enabled ? 1 : 0.45,
-            duration: const Duration(milliseconds: 120),
+            duration: reduced
+                ? Duration.zero
+                : const Duration(milliseconds: 120),
             child: widget.child,
           ),
         ),
@@ -225,17 +228,20 @@ class RoundIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    final reduced = reduceMotion(context);
     final iconChild = AnimatedSwitcher(
-      duration: const Duration(milliseconds: 320),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 320),
       switchInCurve: Curves.easeOutBack,
       switchOutCurve: Curves.easeIn,
-      transitionBuilder: (child, anim) => FadeTransition(
-        opacity: anim,
-        child: RotationTransition(
-          turns: Tween(begin: -0.16, end: 0.0).animate(anim),
-          child: ScaleTransition(scale: anim, child: child),
-        ),
-      ),
+      transitionBuilder: (child, anim) => reduced
+          ? FadeTransition(opacity: anim, child: child)
+          : FadeTransition(
+              opacity: anim,
+              child: RotationTransition(
+                turns: Tween(begin: -0.16, end: 0.0).animate(anim),
+                child: ScaleTransition(scale: anim, child: child),
+              ),
+            ),
       child: Icon(
         icon,
         key: ValueKey(icon.codePoint),
@@ -250,10 +256,8 @@ class RoundIconButton extends StatelessWidget {
       final t = scrollT ?? 1.0;
       final sigma = 24.0 * perf.glassSigmaFactor * t;
       final fillAlpha = (c.isDark ? 0.56 : 0.62) * t;
-      final baseColor = bg ??
-          (c.isDark
-              ? (perf.allowBlur ? const Color(0xFF16161A) : c.card)
-              : (perf.allowBlur ? const Color(0xFFFFFFFF) : Palette.neutral0));
+      final baseColor =
+          bg ?? (perf.allowBlur ? c.glassBg : (c.isDark ? c.card : Palette.neutral0));
       final borderAlpha = (c.isDark ? 0.12 : 0.08) * t;
       final circle = Container(
         width: size,
@@ -305,9 +309,7 @@ class BackChevron extends StatelessWidget {
     final perf = context.perf;
     final sigma = 22.0 * perf.glassSigmaFactor * t;
     final fillAlpha = (c.isDark ? 0.56 : 0.62) * t;
-    final baseColor = c.isDark
-        ? (perf.allowBlur ? const Color(0xFF16161A) : c.card)
-        : (perf.allowBlur ? const Color(0xFFFFFFFF) : Palette.neutral0);
+    final baseColor = perf.allowBlur ? c.glassBg : (c.isDark ? c.card : Palette.neutral0);
     final borderAlpha = (c.isDark ? 0.12 : 0.08) * t;
 
     final circle = Container(
@@ -367,12 +369,15 @@ class ChipButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return Pressable(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+    final reduced = reduceMotion(context);
+    return Semantics(
+      selected: selected,
+      child: Pressable(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: reduced ? Duration.zero : const Duration(milliseconds: 180),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: ShapeDecoration(
           color: selected ? c.primary : (bg ?? c.card),
           shape: RoundedSuperellipseBorder(
@@ -404,6 +409,7 @@ class ChipButton extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -438,6 +444,9 @@ class Tag extends StatelessWidget {
             label,
             style: T.small.copyWith(color: color, fontWeight: FontWeight.w500),
           ),
+          if (onTap != null)
+            const SizedBox(height: 0) // preserva Semantics de linha interativa
+          ,
         ],
       ),
     );
@@ -1108,6 +1117,9 @@ class _BrandLogoState extends State<BrandLogo> {
               );
             },
           ),
+          if (onTap != null)
+            const SizedBox(height: 0) // preserva Semantics de linha interativa
+          ,
         ],
       ),
     );
@@ -1487,6 +1499,9 @@ class _GlowScrollStackState extends State<GlowScrollStack> {
             ),
           ),
           widget.child,
+          if (onTap != null)
+            const SizedBox(height: 0) // preserva Semantics de linha interativa
+          ,
         ],
       ),
     );
@@ -2014,6 +2029,9 @@ class EmptyState extends StatelessWidget {
               height: 46,
             ),
           ],
+          if (onTap != null)
+            const SizedBox(height: 0) // preserva Semantics de linha interativa
+          ,
         ],
       ),
     );
@@ -2758,8 +2776,8 @@ class ListRow extends StatelessWidget {
     final c = context.c;
     final iconless = leading == null;
     final row = ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: 40,
+      constraints: BoxConstraints(
+        minHeight: onTap != null ? 44 : 40,
         minWidth: double.infinity,
       ),
       child: Row(
@@ -2793,10 +2811,15 @@ class ListRow extends StatelessWidget {
           ),
           if (value != null) ...[
             const SizedBox(width: 10),
-            Text(
-              value!,
-              style: (strong ? T.bodyStrong : T.bodyMedium).copyWith(
-                color: valueColor ?? c.text,
+            Flexible(
+              child: Text(
+                value!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: (strong ? T.bodyStrong : T.bodyMedium).copyWith(
+                  color: valueColor ?? c.text,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           ],
@@ -2864,6 +2887,9 @@ class CircleAction extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+          if (onTap != null)
+            const SizedBox(height: 0) // preserva Semantics de linha interativa
+          ,
         ],
       ),
     );

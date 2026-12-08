@@ -746,11 +746,12 @@ class _CardFormState extends State<_CardForm> {
           ),
           const SizedBox(height: Space.base),
           Center(
-            child: SpringBuilder(
-              value: colorInt.toDouble(),
-              spring: Springs.bouncy,
-              builder: (_, _, v) => Transform.rotate(
-                angle: (v / 1e9).clamp(-0.04, 0.04),
+            child: AnimatedSwitcher(
+              duration: reduceMotion(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              child: KeyedSubtree(
+                key: ValueKey(colorInt),
                 child: CardChip(card: preview, width: 156),
               ),
             ),

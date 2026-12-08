@@ -96,10 +96,15 @@ class _SpringBuilderState extends State<SpringBuilder>
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _c,
-    builder: (ctx, _) => widget.builder(ctx, _c.value, _c.velocity),
-  );
+  Widget build(BuildContext context) {
+    if (reduceMotion(context)) {
+      return widget.builder(context, widget.value, 0);
+    }
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (ctx, _) => widget.builder(ctx, _c.value, _c.velocity),
+    );
+  }
 }
 
 // ── Entrada sutil e consistente (sem excesso de blur/delay) ─
@@ -243,6 +248,7 @@ class SpringSwitch extends StatelessWidget {
       toggled: value,
       label: label,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () {
           HapticFeedback.lightImpact();
           onChanged(!value);
@@ -252,7 +258,9 @@ class SpringSwitch extends StatelessWidget {
           height: 44, // alvo de toque ≥ 44
           child: Center(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
+              duration: reduceMotion(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               width: 52,
               height: 32,

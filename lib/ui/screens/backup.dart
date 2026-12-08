@@ -15,7 +15,7 @@ import '../widgets/kit.dart';
 String _fileName() {
   final d = DateTime.now();
   String two(int n) => n.toString().padLeft(2, '0');
-  return 'mare-backup-${d.year}-${two(d.month)}-${two(d.day)}.json';
+  return 'contai-backup-${d.year}-${two(d.month)}-${two(d.day)}.json';
 }
 
 enum _ExportWay { save, share, copy }

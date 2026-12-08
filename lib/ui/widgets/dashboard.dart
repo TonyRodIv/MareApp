@@ -222,51 +222,62 @@ class _EditableTile extends StatelessWidget {
               AbsorbPointer(child: child),
               if (onRemove != null)
                 Positioned(
-                  left: 8,
-                  top: 8,
+                  left: 2,
+                  top: 2,
                   child: Pressable(
                     semanticLabel: 'Remover card',
                     scale: 0.9,
                     onTap: onRemove,
-                    child: Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: c.negative,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        LucideIcons.minus,
-                        size: 15,
-                        color: Palette.neutral0,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Center(
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: c.negative,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            LucideIcons.minus,
+                            size: 15,
+                            color: Palette.neutral0,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               if (canResize)
                 Positioned(
-                  right: 8,
-                  top: 8,
+                  right: 2,
+                  top: 2,
                   child: Pressable(
                     semanticLabel: 'Alternar tamanho',
                     scale: 0.9,
                     onTap: onToggleSpan,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 5,
-                      ),
-                      decoration: ShapeDecoration(
-                        color: c.cardAlt,
-                        shape: RoundedSuperellipseBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(
-                        '${span}x',
-                        style: T.micro.copyWith(
-                          color: c.text,
-                          fontWeight: FontWeight.w700,
+                    child: SizedBox(
+                      height: 44,
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: ShapeDecoration(
+                            color: c.cardAlt,
+                            shape: RoundedSuperellipseBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            '${span}x',
+                            style: T.micro.copyWith(
+                              color: c.text,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -487,9 +498,9 @@ class _ResizableState extends State<_Resizable> {
                   shadows: _holding
                       ? [
                           BoxShadow(
-                            color: c.accent.withValues(alpha: 0.25),
-                            blurRadius: 18,
-                            spreadRadius: 1,
+                            color: c.accent.withValues(alpha: 0.22),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
                           ),
                         ]
                       : null,

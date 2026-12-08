@@ -94,17 +94,9 @@ class _FloatingNavBarState extends State<FloatingNavBar> {
                       final sigma = 26.0 * perf.glassSigmaFactor;
                       final surface = DecoratedBox(
                         decoration: ShapeDecoration(
-                          color: c.isDark
-                              ? (perf.allowBlur
-                                    ? const Color(0xFF16161A).withValues(
-                                        alpha: 0.56,
-                                      )
-                                    : c.card)
-                              : (perf.allowBlur
-                                    ? const Color(0xFFFFFFFF).withValues(
-                                        alpha: 0.62,
-                                      )
-                                    : Palette.neutral0),
+                          color: perf.allowBlur
+                              ? c.glassBg.withValues(alpha: c.isDark ? 0.56 : 0.62)
+                              : (c.isDark ? c.card : Palette.neutral0),
                           shape: RoundedSuperellipseBorder(
                             borderRadius: BorderRadius.circular(34),
                             side: BorderSide(
@@ -283,17 +275,9 @@ class SideNavRail extends StatelessWidget {
                         final sigma = 26.0 * perf.glassSigmaFactor;
                         final surface = DecoratedBox(
                           decoration: ShapeDecoration(
-                            color: c.isDark
-                                ? (perf.allowBlur
-                                      ? const Color(0xFF16161A).withValues(
-                                          alpha: 0.56,
-                                        )
-                                      : c.card)
-                                : (perf.allowBlur
-                                      ? const Color(0xFFFFFFFF).withValues(
-                                          alpha: 0.62,
-                                        )
-                                      : Palette.neutral0),
+                            color: perf.allowBlur
+                                ? c.glassBg.withValues(alpha: c.isDark ? 0.56 : 0.62)
+                                : (c.isDark ? c.card : Palette.neutral0),
                             shape: RoundedSuperellipseBorder(
                               borderRadius: BorderRadius.circular(32),
                               side: BorderSide(
@@ -339,29 +323,10 @@ class SideNavRail extends StatelessWidget {
                               ? MainAxisAlignment.start
                               : MainAxisAlignment.center,
                           children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: c.primarySoft,
-                                borderRadius: BorderRadius.circular(11),
-                              ),
-                              child: Icon(
-                                LucideIcons.wallet,
-                                size: 18,
-                                color: c.primary,
-                              ),
-                            ),
+                            MareMark(size: 32, onDark: c.isDark),
                             if (expanded) ...[
                               const SizedBox(width: Space.sm),
-                              Text(
-                                'Contaí',
-                                style: T.title.copyWith(
-                                  color: c.text,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.4,
-                                ),
-                              ),
+                              const MareWordmark(size: 20),
                             ],
                           ],
                         ),
@@ -472,12 +437,15 @@ class _SideRailItem extends StatelessWidget {
             ? item.activeBuilder!(fg, 22)
             : Icon(item.icon, size: 21, color: fg));
 
-    return Pressable(
-      scale: 0.96,
-      semanticLabel: item.label,
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+    final reduced = reduceMotion(context);
+    return Semantics(
+      selected: active,
+      child: Pressable(
+        scale: 0.96,
+        semanticLabel: item.label,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: reduced ? Duration.zero : const Duration(milliseconds: 180),
         curve: easeOutExpo,
         padding: EdgeInsets.symmetric(
           horizontal: expanded ? Space.md : Space.xs,
@@ -529,6 +497,7 @@ class _SideRailItem extends StatelessWidget {
                 ),
               ),
       ),
+    ),
     );
   }
 }
@@ -670,27 +639,32 @@ class AmountDisplay extends StatelessWidget {
     final c = context.c;
     final empty = cents == 0;
     final fg = empty ? c.textTertiary : (color ?? c.text);
-    return SpringBuilder(
-      value: cents.toDouble(),
-      spring: Springs.snappy,
-      builder: (_, v, vel) {
-        final pop = (vel.abs() / 60000).clamp(0.0, 0.05);
-        return Transform.scale(
-          scale: 1 + pop,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              'R\$ ${fmtNumber(cents)}',
-              style: T.display.copyWith(
-                fontSize: size,
-                color: fg,
-                height: 1.05,
+    final reduced = reduceMotion(context);
+    return Semantics(
+      label: fmtMoney(cents),
+      excludeSemantics: true,
+      child: SpringBuilder(
+        value: cents.toDouble(),
+        spring: Springs.snappy,
+        builder: (_, v, vel) {
+          final pop = reduced ? 0.0 : (vel.abs() / 60000).clamp(0.0, 0.05);
+          return Transform.scale(
+            scale: 1 + pop,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'R\$ ${fmtNumber(cents)}',
+                style: T.display.copyWith(
+                  fontSize: size,
+                  color: fg,
+                  height: 1.05,
+                ),
+                maxLines: 1,
               ),
-              maxLines: 1,
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

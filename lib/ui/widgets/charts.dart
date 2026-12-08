@@ -99,8 +99,8 @@ List<Color> categoryMonochromeColors(AppColors c, int count) {
   if (count == 1) return [c.primary];
   final seed = toOklch(c.seed);
   final peak = math.max(seed.c, 0.055);
-  final startL = c.isDark ? 0.80 : 0.38;
-  final endL = c.isDark ? 0.34 : 0.80;
+  final startL = c.isDark ? 0.78 : 0.40;
+  final endL = c.isDark ? 0.44 : 0.72;
   return List<Color>.generate(count, (i) {
     final t = i / (count - 1);
     final l = startL + (endL - startL) * t;
@@ -222,9 +222,9 @@ class CycleGrid extends StatelessWidget {
   /// Intensidade do dia pela escala da cor do tema: quanto mais perto da meta, mais
   /// forte o tom; passou da meta vira o cinza terciário.
   static Color _dayColor(AppColors c, TonalScale p, double r) {
-    if (r <= 0) return c.isDark ? p[200] : p[200];
-    if (r <= 0.6) return c.isDark ? p[400] : p[400];
-    if (r <= 1.0) return c.isDark ? p[500] : p[700];
+    if (r <= 0) return c.isDark ? p[800] : p[100];
+    if (r <= 0.6) return c.isDark ? p[600] : p[400];
+    if (r <= 1.0) return c.isDark ? p[400] : p[600];
     return c.textTertiary;
   }
 }

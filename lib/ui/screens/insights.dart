@@ -74,7 +74,20 @@ class _DetailPage extends StatelessWidget {
             children: [
               if (!embedded) ...[
                 LargeTitle(title, style: T.pageTitle),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: T.label.copyWith(color: c.textSecondary),
+                  ),
+                ],
                 const SizedBox(height: Space.lg),
+              ] else if (subtitle != null) ...[
+                Text(
+                  subtitle!,
+                  style: T.label.copyWith(color: c.textSecondary),
+                ),
+                const SizedBox(height: Space.base),
               ],
               ...children,
             ],

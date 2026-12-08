@@ -190,146 +190,135 @@ class _SplitScreenState extends State<SplitScreen> {
                 const SizedBox(height: Space.lg),
               ],
               if (bills.isNotEmpty) ...[
-                // Resumo visual da casa
-                AppCard(
-                  padding: const EdgeInsets.all(Space.gutter),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Saldo da casa',
-                              style: T.label.copyWith(color: c.textSecondary),
-                            ),
-                          ),
-                          Tag(
-                            netHouse == 0
-                                ? 'Tudo em dia'
-                                : (netHouse > 0 ? 'Saldo a favor' : 'Em débito'),
-                            bg: netHouse >= 0
-                                ? c.positive.withValues(alpha: 0.14)
-                                : c.negative.withValues(alpha: 0.14),
-                            fg: netHouse >= 0 ? c.positive : c.negative,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Space.xs),
-                      MoneyText(
-                        netHouse.abs(),
-                        hidden: hidden,
-                        style: T.displayLg.copyWith(
-                          color: netHouse == 0
-                              ? c.text
-                              : (netHouse > 0 ? c.positive : c.negative),
-                        ),
-                      ),
-                      if (totalAll > 0) ...[
-                        const SizedBox(height: Space.md),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: SizedBox(
-                            height: 10,
-                            child: Row(
-                              children: [
-                                if (settledAll > 0)
-                                  Expanded(
-                                    flex: settledAll,
-                                    child: Container(color: c.positive),
-                                  ),
-                                if (totalAll - settledAll > 0)
-                                  Expanded(
-                                    flex: totalAll - settledAll,
-                                    child: Container(color: c.primary),
-                                  ),
-                              ],
-                            ),
+                // Hero aberto diretamente na tela (padrão Carteira / Extrato)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Saldo da casa',
+                            style: T.label.copyWith(color: c.textSecondary),
                           ),
                         ),
-                        const SizedBox(height: Space.xs),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Quitado ${fmtMoney(settledAll, hidden: hidden)}',
-                              style: T.micro.copyWith(color: c.textSecondary),
-                            ),
-                            Text(
-                              'Em aberto ${fmtMoney(totalAll - settledAll, hidden: hidden)}',
-                              style: T.micro.copyWith(color: c.textSecondary),
-                            ),
-                          ],
+                        Tag(
+                          netHouse == 0
+                              ? 'Tudo em dia'
+                              : (netHouse > 0 ? 'Saldo a favor' : 'Em débito'),
+                          bg: netHouse >= 0
+                              ? c.positive.withValues(alpha: 0.14)
+                              : c.negative.withValues(alpha: 0.14),
+                          fg: netHouse >= 0 ? c.positive : c.negative,
                         ),
                       ],
+                    ),
+                    const SizedBox(height: Space.xs),
+                    MoneyText(
+                      netHouse.abs(),
+                      hidden: hidden,
+                      style: T.displayLg.copyWith(
+                        color: netHouse == 0
+                            ? c.text
+                            : (netHouse > 0 ? c.positive : c.negative),
+                      ),
+                    ),
+                    if (totalAll > 0) ...[
                       const SizedBox(height: Space.md),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.all(Space.md),
-                              decoration: ShapeDecoration(
-                                color: c.isDark ? c.cardAlt : c.surfaceLow,
-                                shape: RoundedSuperellipseBorder(
-                                  borderRadius: BorderRadius.circular(16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: SizedBox(
+                          height: 8,
+                          child: Row(
+                            children: [
+                              if (settledAll > 0)
+                                Expanded(
+                                  flex: settledAll,
+                                  child: Container(color: c.positive),
                                 ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'A receber',
-                                    style: T.small.copyWith(
-                                      color: c.textSecondary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  MoneyText(
-                                    toReceive,
-                                    hidden: hidden,
-                                    style: T.headline.copyWith(
-                                      color: toReceive > 0 ? c.positive : c.text,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              if (totalAll - settledAll > 0)
+                                Expanded(
+                                  flex: totalAll - settledAll,
+                                  child: Container(color: c.primary),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: Space.xs),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'Quitado ${fmtMoney(settledAll, hidden: hidden)}',
+                              style: T.micro.copyWith(color: c.textSecondary),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(width: Space.sm),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.all(Space.md),
-                              decoration: ShapeDecoration(
-                                color: c.isDark ? c.cardAlt : c.surfaceLow,
-                                shape: RoundedSuperellipseBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Você deve',
-                                    style: T.small.copyWith(
-                                      color: c.textSecondary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  MoneyText(
-                                    toPay,
-                                    hidden: hidden,
-                                    style: T.headline.copyWith(
-                                      color: toPay > 0 ? c.negative : c.text,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          Flexible(
+                            child: Text(
+                              'Em aberto ${fmtMoney(totalAll - settledAll, hidden: hidden)}',
+                              style: T.micro.copyWith(color: c.textSecondary),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                       ),
                     ],
-                  ),
+                    const SizedBox(height: Space.base),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'A receber',
+                                style: T.small.copyWith(color: c.textSecondary),
+                              ),
+                              const SizedBox(height: 2),
+                              MoneyText(
+                                toReceive,
+                                hidden: hidden,
+                                style: T.headline.copyWith(
+                                  color: toReceive > 0 ? c.positive : c.text,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: 1,
+                          height: 34,
+                          color: c.border.withValues(alpha: 0.4),
+                        ),
+                        const SizedBox(width: Space.base),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Você deve',
+                                style: T.small.copyWith(color: c.textSecondary),
+                              ),
+                              const SizedBox(height: 2),
+                              MoneyText(
+                                toPay,
+                                hidden: hidden,
+                                style: T.headline.copyWith(
+                                  color: toPay > 0 ? c.negative : c.text,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
                 if (personNet.isNotEmpty) ...[
                   const SizedBox(height: Space.lg),
@@ -685,45 +674,42 @@ class SplitDetailScreen extends StatelessWidget {
                       children: [
                         LargeTitle(bill.title, style: T.pageTitle),
                         const SizedBox(height: Space.base),
-                        AppCard(
-                          padding: const EdgeInsets.all(Space.gutter),
-                          child: Row(
-                            children: [
-                              ProgressRing(
-                                size: 64,
-                                stroke: 6,
-                                fraction: progress,
-                                color: bill.isFullySettled
-                                    ? c.positive
-                                    : c.primary,
-                                track: c.cardAlt,
-                                child: Text(
-                                  '${bill.settledCount}/${bill.participants.length}',
-                                  style: T.smallStrong.copyWith(color: c.text),
-                                ),
+                        Row(
+                          children: [
+                            ProgressRing(
+                              size: 64,
+                              stroke: 6,
+                              fraction: progress,
+                              color: bill.isFullySettled
+                                  ? c.positive
+                                  : c.primary,
+                              track: c.cardAlt,
+                              child: Text(
+                                '${bill.settledCount}/${bill.participants.length}',
+                                style: T.smallStrong.copyWith(color: c.text),
                               ),
-                              const SizedBox(width: Space.base),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    MoneyText(
-                                      bill.totalCents,
-                                      hidden: hidden,
-                                      style: T.title,
+                            ),
+                            const SizedBox(width: Space.base),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  MoneyText(
+                                    bill.totalCents,
+                                    hidden: hidden,
+                                    style: T.displayLg,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${bill.settledCount} de ${bill.participants.length} acertados${bill.isMonthly ? ' · Mensal' : ''}',
+                                    style: T.small.copyWith(
+                                      color: c.textSecondary,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${bill.settledCount} de ${bill.participants.length} acertados${bill.isMonthly ? ' · Mensal' : ''}',
-                                      style: T.small.copyWith(
-                                        color: c.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: Space.lg),
                         ListGroup(
@@ -742,25 +728,29 @@ class SplitDetailScreen extends StatelessWidget {
                                         : p.settled
                                             ? 'Pago'
                                             : 'Deve ${fmtMoney(-net, hidden: hidden)}';
-                                return ListRow(
-                                  leading: Avatar(name: p.name, size: 38),
-                                  title: p.name,
-                                  subtitle:
-                                      'Parte ${fmtMoney(share, hidden: hidden)} · ${p.paidCents > 0 ? 'Pagou ${fmtMoney(p.paidCents, hidden: hidden)}' : 'Não pagou ainda'}',
-                                  value: status,
-                                  valueColor: settled ? c.positive : c.negative,
-                                  trailing: net < 0
-                                      ? CupertinoSwitch(
-                                          value: p.settled,
-                                          activeTrackColor: c.positive,
-                                          onChanged: (_) => s
-                                              .toggleSplitSettled(bill.id, p.id),
-                                        )
-                                      : null,
-                                  onTap: net < 0
-                                      ? () =>
-                                          s.toggleSplitSettled(bill.id, p.id)
-                                      : null,
+                                return MergeSemantics(
+                                  child: ListRow(
+                                    leading: Avatar(name: p.name, size: 38),
+                                    title: p.name,
+                                    subtitle:
+                                        'Parte ${fmtMoney(share, hidden: hidden)} · ${p.paidCents > 0 ? 'Pagou ${fmtMoney(p.paidCents, hidden: hidden)}' : 'Não pagou ainda'}',
+                                    value: status,
+                                    valueColor: settled ? c.positive : c.negative,
+                                    trailing: net < 0
+                                        ? ExcludeSemantics(
+                                            child: CupertinoSwitch(
+                                              value: p.settled,
+                                              activeTrackColor: c.positive,
+                                              onChanged: (_) => s
+                                                  .toggleSplitSettled(bill.id, p.id),
+                                            ),
+                                          )
+                                        : null,
+                                    onTap: net < 0
+                                        ? () =>
+                                            s.toggleSplitSettled(bill.id, p.id)
+                                        : null,
+                                  ),
                                 );
                               }(),
                           ],

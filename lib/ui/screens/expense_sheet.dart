@@ -99,67 +99,51 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
     void close() => Navigator.of(context).pop();
 
     return SheetBody(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Cabeçalho: o fechar fica mais alto, à direita; logo e nome entram um
-          // pouco abaixo, fora da linha do botão (como na referência).
-          Reveal(
-            blur: false,
-            baseDelay: Duration.zero,
-            child: SizedBox(
-              height: 76,
-              child: Stack(
+      header: Padding(
+        padding: const EdgeInsets.only(bottom: Space.sm),
+        child: Row(
+          children: [
+            BrandLogo(
+              name: e.name,
+              icon: cat.icon,
+              color: cat.color,
+              size: 48,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Positioned(
-                    left: 0,
-                    right: 48,
-                    top: 20,
-                    child: Row(
-                      children: [
-                        BrandLogo(
-                          name: e.name,
-                          icon: cat.icon,
-                          color: cat.color,
-                          size: 52,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                e.name,
-                                style: T.headline.copyWith(color: c.text),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                cat.label,
-                                style: T.label.copyWith(color: c.textSecondary),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                  Text(
+                    e.name,
+                    style: T.headline.copyWith(color: c.text),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: RoundIconButton(
-                      LucideIcons.x,
-                      size: 36,
-                      bg: c.cardAlt,
-                      label: 'Fechar',
-                      onTap: close,
-                    ),
+                  Text(
+                    cat.label,
+                    style: T.label.copyWith(color: c.textSecondary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 24),
+            RoundIconButton(
+              LucideIcons.x,
+              size: 40,
+              bg: c.cardAlt,
+              label: 'Fechar',
+              onTap: close,
+            ),
+          ],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: Space.sm),
 
           // Valor e data
           Reveal(
@@ -356,7 +340,7 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                   SpringBar(
                     fraction: paidInstallments / totalInstallments,
                     color: c.tone(cat.color),
-                    track: c.isDark ? c.cardAlt : c.border,
+                    track: c.isDark ? c.surfaceHigh : c.border,
                     height: 8,
                   ),
                   const SizedBox(height: 8),

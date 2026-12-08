@@ -105,11 +105,13 @@ double contrastRatio(Color a, Color b) {
 /// Ajusta só a luminosidade de [fg] até ter contraste ≥ [min] contra TODOS os
 /// fundos de [bgs]. Preserva matiz e croma (a cor continua "a mesma").
 Color ensureContrast(Color fg, List<Color> bgs, double min) {
+  if (bgs.isEmpty) return fg;
   bool ok(Color c) => bgs.every((b) => contrastRatio(c, b) >= min);
   if (ok(fg)) return fg;
   final o = toOklch(fg);
-  final lighten =
-      bgs.map((b) => b.computeLuminance()).reduce((a, b) => (a + b) / 2) < 0.35;
+  final avgLum =
+      bgs.fold<double>(0, (sum, b) => sum + b.computeLuminance()) / bgs.length;
+  final lighten = avgLum < 0.35;
   var l = o.l;
   for (var i = 0; i < 100; i++) {
     l += lighten ? 0.01 : -0.01;

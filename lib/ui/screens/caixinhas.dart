@@ -282,7 +282,9 @@ class BoxDetail extends StatelessWidget {
             height: 460,
           ),
           CustomScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
             slivers: [
               PinnedCupertinoBar(
                 height: 60,
@@ -602,7 +604,18 @@ class MovementSheet extends StatelessWidget {
     final s = context.store;
     final box = s.box(boxId);
     final m = box?.movements.where((x) => x.id == movementId).firstOrNull;
-    if (box == null || m == null) return const SizedBox(height: 120);
+    if (box == null || m == null) {
+      return Padding(
+        padding: const EdgeInsets.all(Space.lg),
+        child: EmptyState(
+          icon: LucideIcons.circleAlert,
+          title: 'Movimento não encontrado',
+          message: 'Esse lançamento pode ter sido removido.',
+          action: 'Fechar',
+          onAction: () => Navigator.pop(context),
+        ),
+      );
+    }
     final f = s.f;
     final hidden = s.data.hideValues;
     final cur = f.current;

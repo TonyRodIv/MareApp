@@ -125,7 +125,7 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
     if (next == 1) {
       Future.delayed(
         const Duration(milliseconds: 160),
-        () => mounted ? _nameFocus.requestFocus() : null,
+        () => (mounted && _step == 1) ? _nameFocus.requestFocus() : null,
       );
     }
     if (next == 2) {
@@ -246,6 +246,9 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
                           children: [...prev, if (cur != null) cur],
                         ),
                         transitionBuilder: (child, anim) {
+                          if (reduceMotion(context)) {
+                            return FadeTransition(opacity: anim, child: child);
+                          }
                           final incoming = child.key == ValueKey(_step);
                           final dir =
                               (_forward ? 1 : -1) * (incoming ? 1 : -1);
@@ -1543,5 +1546,5 @@ Future<String?> pickCategory(BuildContext context, String current) {
         );
       },
     ),
-  );
+  ).whenComplete(searchCtrl.dispose);
 }

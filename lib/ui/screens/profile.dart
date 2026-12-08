@@ -1650,7 +1650,6 @@ class _SalaryCycleSheetState extends State<_SalaryCycleSheet> {
     final wellBg = c.isDark ? c.cardAlt : c.surfaceLow;
     final keyBg = c.isDark ? c.surfaceHigh : c.card;
 
-    final expHeader = context.storeRead.data.expProfileHeader;
     return SheetBody(
       bottom: PillButton(
         'Salvar',
@@ -2365,7 +2364,7 @@ class AboutScreen extends StatelessWidget {
                 slivers: [
                   PinnedCupertinoBar(
                     height: 60,
-                    maxWidth: 640,
+                    maxWidth: maxW,
                     builder: (ctx, progress) => Row(
                       children: [
                         const BackChevron(),

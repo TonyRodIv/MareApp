@@ -166,7 +166,9 @@ class BankSuggestionsHomeCard extends StatelessWidget {
                             return;
                           }
                           final err = BankNotifications.saveSuggestion(s, item);
-                          await BankNotifications.dismissPending(item.id);
+                          if (err == null) {
+                            await BankNotifications.dismissPending(item.id);
+                          }
                           onChanged();
                           if (!context.mounted) return;
                           toast(
@@ -208,6 +210,7 @@ class BankSuggestionsScreen extends StatefulWidget {
 class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
   List<BankSuggestion> _items = const [];
   bool _loading = true;
+  bool _saving = false;
   String? _bankFilter;
   StreamSubscription<String>? _sub;
 
@@ -227,30 +230,42 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
   }
 
   Future<void> _reload() async {
-    final list = await BankNotifications.getPending();
-    if (!mounted) return;
-    setState(() {
-      _items = list;
-      _loading = false;
-    });
+    try {
+      final list = await BankNotifications.getPending();
+      if (!mounted) return;
+      setState(() {
+        _items = list;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+    }
   }
 
   Future<void> _saveAll() async {
-    if (_items.isEmpty) return;
-    final s = context.storeRead;
-    var saved = 0;
-    for (final item in _items) {
-      final err = BankNotifications.saveSuggestion(s, item);
-      if (err == null) saved++;
-      await BankNotifications.dismissPending(item.id);
+    if (_items.isEmpty || _saving) return;
+    _saving = true;
+    try {
+      final s = context.storeRead;
+      var saved = 0;
+      for (final item in _items) {
+        final err = BankNotifications.saveSuggestion(s, item);
+        if (err == null) {
+          saved++;
+          await BankNotifications.dismissPending(item.id);
+        }
+      }
+      await _reload();
+      if (!mounted) return;
+      HapticFeedback.mediumImpact();
+      toast(
+        context,
+        saved == 1 ? '1 gasto salvo' : '$saved gastos salvos',
+      );
+    } finally {
+      _saving = false;
     }
-    await _reload();
-    if (!mounted) return;
-    HapticFeedback.mediumImpact();
-    toast(
-      context,
-      saved == 1 ? '1 gasto salvo' : '$saved gastos salvos',
-    );
   }
 
   Future<void> _confirmClearAll() async {
@@ -485,8 +500,10 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                                             }
                                             final err = BankNotifications
                                                 .saveSuggestion(s, item);
-                                            await BankNotifications
-                                                .dismissPending(item.id);
+                                            if (err == null) {
+                                              await BankNotifications
+                                                  .dismissPending(item.id);
+                                            }
                                             await _reload();
                                             if (!context.mounted) return;
                                             toast(

@@ -110,7 +110,7 @@ class Palette {
   );
 
   static const teal = ColorScale(
-    name: 'Maré',
+    name: 'Turquesa',
     s50: Color(0xFFEAF7F9),
     s100: Color(0xFFBFE7EE),
     s200: Color(0xFFA0DBE5),
@@ -248,7 +248,7 @@ const accentThemes = <AccentThemeSpec>[
     radialCenter: Alignment(-0.88, -0.85),
   ),
   AccentThemeSpec(
-    name: 'Maré',
+    name: 'Turquesa',
     primary: Color(0xFF30B0C7),
     secondaryGlow: Color(0xFFFF9500),
     radialCenter: Alignment(-0.90, -0.85),
@@ -382,6 +382,7 @@ class AppColors {
   final Color emptyCell; // células vazias dos gráficos waffle
   final Color navBg;
   final Color navActive;
+  final Color glassBg;
 
   const AppColors({
     required this.brightness,
@@ -411,6 +412,7 @@ class AppColors {
     required this.emptyCell,
     required this.navBg,
     required this.navActive,
+    required this.glassBg,
   });
 
   bool get isDark => brightness == Brightness.dark;
@@ -460,7 +462,7 @@ class AppColors {
     final h = pal.hue;
     // Superfícies, bordas e textos em escala de cinza pura: a cor do tema fica
     // só nos botões, ícones e gráficos, nunca no fundo.
-    Color tint(double l, [double c = 0]) => fromOklch(l, 0, h);
+    Color tint(double l, [double c = 0]) => fromOklch(l, c, h);
 
     final bg = dark ? tint(0.085) : tint(0.968, 0.006);
     final card = dark ? tint(0.175) : const Color(0xFFFFFFFF);
@@ -552,6 +554,7 @@ class AppColors {
       navActive: dark
           ? const Color(0xFFFFFFFF).withValues(alpha: 0.10)
           : tint(0.30).withValues(alpha: 0.07),
+      glassBg: dark ? const Color(0xFF16161A) : const Color(0xFFFFFFFF),
     );
   }
 

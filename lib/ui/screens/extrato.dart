@@ -726,13 +726,9 @@ class _CycleBarPill extends StatelessWidget {
     final c = context.c;
     final perf = context.perf;
     final sigma = 24.0 * perf.glassSigmaFactor;
-    final glassBg = c.isDark
-        ? (perf.allowBlur
-              ? const Color(0xFF16161A).withValues(alpha: 0.56)
-              : c.card)
-        : (perf.allowBlur
-              ? const Color(0xFFFFFFFF).withValues(alpha: 0.62)
-              : Palette.neutral0);
+    final glassBg = perf.allowBlur
+        ? c.glassBg.withValues(alpha: c.isDark ? 0.56 : 0.62)
+        : (c.isDark ? c.card : Palette.neutral0);
     final pill = Container(
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1158,14 +1154,21 @@ class _ExtratoSearchScreenState extends State<ExtratoSearchScreen> {
                         suffix: _q.isEmpty
                             ? null
                             : Pressable(
+                                semanticLabel: 'Limpar busca',
                                 onTap: () {
                                   _ctrl.clear();
                                   setState(() => _q = '');
                                 },
-                                child: Icon(
-                                  LucideIcons.x,
-                                  size: 18,
-                                  color: c.textSecondary,
+                                child: SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Center(
+                                    child: Icon(
+                                      LucideIcons.x,
+                                      size: 18,
+                                      color: c.textSecondary,
+                                    ),
+                                  ),
                                 ),
                               ),
                         onChanged: (v) => setState(() => _q = v.trim()),

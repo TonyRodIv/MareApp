@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -75,7 +74,7 @@ class _OnboardingState extends State<Onboarding> {
     if (next == 1) {
       Future.delayed(
         const Duration(milliseconds: 220),
-        () => mounted ? _nameFocus.requestFocus() : null,
+        () => (mounted && _step == 1) ? _nameFocus.requestFocus() : null,
       );
     }
   }
@@ -155,7 +154,7 @@ class _OnboardingState extends State<Onboarding> {
   Widget build(BuildContext context) {
     final c = context.c;
     final bg = c.bg;
-    final progress = _step == 0 ? 0.0 : _step / (_steps - 1);
+    final progress = _step == 0 ? 0.0 : (_step / (_steps - 2)).clamp(0.0, 1.0);
     final showGlow =
         _step == 0 ||
         _step == 2 ||
@@ -444,34 +443,23 @@ class _OnboardingState extends State<Onboarding> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const SizedBox(height: Space.sm),
-                  Reveal(
+                  const Reveal(
                     index: 0,
                     dy: 4,
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            MareMark(size: 30),
-                            SizedBox(width: Space.sm),
-                            MareWordmark(size: 24),
-                          ],
-                        ),
-                        const SizedBox(width: Space.sm),
-                        Flexible(
-                          child: Tag(
-                            'Privado',
-                            bg: c.primarySoft,
-                            fg: c.primary,
-                          ),
-                        ),
+                        MareMark(size: 30),
+                        SizedBox(width: Space.sm),
+                        MareWordmark(size: 24),
                       ],
                     ),
                   ),
                   const SizedBox(height: Space.lg),
+                  const _WelcomeShowcase(),
+                  const SizedBox(height: Space.lg),
                   Reveal(
-                    index: 1,
+                    index: 2,
                     child: Column(
                       children: [
                         Text(
@@ -481,42 +469,9 @@ class _OnboardingState extends State<Onboarding> {
                         ),
                         const SizedBox(height: Space.sm),
                         Text(
-                          'Saiba exatamente quanto pode gastar hoje sem apertos no fim do mês.',
+                          'Saldo livre, gastos e metas em um só lugar.',
                           textAlign: TextAlign.center,
                           style: T.label.copyWith(color: c.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: Space.lg),
-                  const _WelcomeShowcase(),
-                  const SizedBox(height: Space.lg),
-                  Reveal(
-                    index: 3,
-                    child: Column(
-                      children: [
-                        _WelcomePillar(
-                          icon: LucideIcons.gauge,
-                          color: c.primary,
-                          title: 'Ritmo diário automático',
-                          subtitle:
-                              'Atualiza em tempo real a cada gasto registrado.',
-                        ),
-                        const SizedBox(height: Space.md),
-                        _WelcomePillar(
-                          icon: LucideIcons.bellRing,
-                          color: c.positive,
-                          title: 'Gastos detectados do banco',
-                          subtitle:
-                              'Captura compras no cartão, Pix e carteira digital.',
-                        ),
-                        const SizedBox(height: Space.md),
-                        _WelcomePillar(
-                          icon: LucideIcons.piggyBank,
-                          color: c.primary,
-                          title: 'Caixinhas, parcelas e divisão',
-                          subtitle:
-                              'Metas separadas e contas da casa em um só lugar.',
                         ),
                       ],
                     ),
@@ -1170,121 +1125,123 @@ class _OnboardingState extends State<Onboarding> {
   }
 }
 
-/// Composição visual rica da tela de boas-vindas alinhada à marca Contaí.
+/// Composição visual limpa e leve da tela de boas-vindas (cores sólidas, sem degradês).
 class _WelcomeShowcase extends StatelessWidget {
   const _WelcomeShowcase();
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    const bars = [0.42, 0.72, 0.54, 0.88, 0.62, 0.48, 0.78];
     return SpringBuilder(
       value: 1,
       from: 0.92,
       spring: Springs.body,
       builder: (_, t, _) => Transform.scale(
         scale: t,
-        child: Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(maxWidth: 380),
-          padding: const EdgeInsets.all(Space.gutter),
-          decoration: ShapeDecoration(
-            color: c.card,
-            shadows: [
-              BoxShadow(
-                color: Palette.neutral950.withValues(
-                  alpha: c.isDark ? 0.44 : 0.08,
-                ),
-                blurRadius: 28,
-                offset: const Offset(0, 12),
-              ),
-            ],
-            shape: RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.circular(Space.radiusCard),
-              side: BorderSide(color: c.primary.withValues(alpha: 0.25)),
-            ),
-          ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  MareMark(size: 26, onDark: c.isDark),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Text(
-                      'Ciclo atual · 05 → 04',
-                      style: T.small.copyWith(color: c.textSecondary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(Space.gutter),
+                decoration: ShapeDecoration(
+                  color: c.card,
+                  shadows: [
+                    BoxShadow(
+                      color: Palette.neutral950.withValues(
+                        alpha: c.isDark ? 0.42 : 0.08,
+                      ),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
                     ),
+                  ],
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(Space.radiusCard),
+                    side: BorderSide(color: c.border.withValues(alpha: 0.7)),
                   ),
-                  Tag('Em dia', bg: c.positiveSoft, fg: c.positive),
-                ],
-              ),
-              const SizedBox(height: Space.sm),
-              SpringBuilder(
-                value: 245000,
-                from: 180000,
-                spring: Springs.settle,
-                builder: (_, v, _) => Text(
-                  'R\$ ${(v / 100).toStringAsFixed(2).replaceAll('.', ',')}',
-                  style: T.display.copyWith(color: c.text),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Saldo livre para gastar · ~R\$ 84/dia',
-                style: T.small.copyWith(color: c.textSecondary),
-              ),
-              const SizedBox(height: Space.md),
-              // Barra de ritmo do ciclo com degradê da marca Contaí (Índigo -> Menta).
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: Container(
-                  height: 7,
-                  width: double.infinity,
-                  color: c.surfaceLow,
-                  alignment: Alignment.centerLeft,
-                  child: SpringBuilder(
-                    value: 0.64,
-                    from: 0.12,
-                    spring: Springs.settle,
-                    builder: (_, p, _) => FractionallySizedBox(
-                      widthFactor: p.clamp(0.0, 1.0),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [c.primary, c.positive],
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        MareMark(size: 26, onDark: c.isDark),
+                        const SizedBox(width: Space.sm),
+                        Expanded(
+                          child: Text(
+                            'Saldo livre do ciclo',
+                            style: T.small.copyWith(color: c.textSecondary),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          borderRadius: BorderRadius.circular(4),
                         ),
+                        Tag('Em dia', bg: c.positiveSoft, fg: c.positive),
+                      ],
+                    ),
+                    const SizedBox(height: Space.sm),
+                    SpringBuilder(
+                      value: 245000,
+                      from: 180000,
+                      spring: Springs.settle,
+                      builder: (_, v, _) => Text(
+                        'R\$ ${(v / 100).toStringAsFixed(2).replaceAll('.', ',')}',
+                        style: T.display.copyWith(color: c.text),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: Space.base),
+                    // Mini gráfico visual de barras da semana (cores sólidas)
+                    SizedBox(
+                      height: 40,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          for (var i = 0; i < bars.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 6),
+                            Expanded(
+                              child: FractionallySizedBox(
+                                heightFactor: bars[i],
+                                alignment: Alignment.bottomCenter,
+                                child: Container(
+                                  decoration: ShapeDecoration(
+                                    color: i == 3
+                                        ? c.positive
+                                        : (i >= 4
+                                              ? c.primarySoft
+                                              : c.primary),
+                                    shape: RoundedSuperellipseBorder(
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: Space.base),
+              const SizedBox(height: Space.md),
               Row(
                 children: [
                   Expanded(
-                    child: _ShowcaseStat(
-                      label: 'Caixinhas',
-                      value: 'R\$ 1.200',
+                    child: _VisualChip(
+                      icon: LucideIcons.piggyBank,
                       color: c.positive,
+                      label: 'Caixinhas · R\$ 1.200',
                     ),
                   ),
-                  Container(
-                    width: 1,
-                    height: 28,
-                    color: c.border.withValues(alpha: 0.35),
-                  ),
-                  const SizedBox(width: Space.md),
+                  const SizedBox(width: Space.sm),
                   Expanded(
-                    child: _ShowcaseStat(
-                      label: 'Parcelas',
-                      value: '3 ativas',
+                    child: _VisualChip(
+                      icon: LucideIcons.bellRing,
                       color: c.primary,
+                      label: 'Nubank · R\$ 42',
                     ),
                   ),
                 ],
@@ -1297,75 +1254,61 @@ class _WelcomeShowcase extends StatelessWidget {
   }
 }
 
-class _ShowcaseStat extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  const _ShowcaseStat({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: T.tiny.copyWith(color: c.textTertiary)),
-        const SizedBox(height: 2),
-        Text(value, style: T.labelStrong.copyWith(color: color)),
-      ],
-    );
-  }
-}
-
-class _WelcomePillar extends StatelessWidget {
+class _VisualChip extends StatelessWidget {
   final IconData icon;
   final Color color;
-  final String title;
-  final String subtitle;
-  const _WelcomePillar({
+  final String label;
+  const _VisualChip({
     required this.icon,
     required this.color,
-    required this.title,
-    required this.subtitle,
+    required this.label,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
     final (bg, fg) = softActionTone(color, isDark: c.isDark);
-    return Row(
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: ShapeDecoration(
-            color: bg,
-            shape: RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.circular(12),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: ShapeDecoration(
+        color: c.card,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: c.border.withValues(alpha: 0.55)),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            decoration: ShapeDecoration(
+              color: bg,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Icon(icon, size: 14, color: fg),
+          ),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Text(
+              label,
+              style: T.tiny.copyWith(
+                color: c.text,
+                fontWeight: FontWeight.w600,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          child: Icon(icon, size: 18, color: fg),
-        ),
-        const SizedBox(width: Space.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: T.bodyStrong.copyWith(color: c.text)),
-              Text(subtitle, style: T.small.copyWith(color: c.textSecondary)),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-/// Barra de progresso linear fina no topo com física de mola.
+/// Barra de progresso linear fina no topo com física de mola (cor sólida).
 class _LinearProgress extends StatelessWidget {
   final double progress;
   final int step;
@@ -1398,9 +1341,7 @@ class _LinearProgress extends StatelessWidget {
             widthFactor: v.clamp(0.0, 1.0),
             child: Container(
               decoration: ShapeDecoration(
-                gradient: LinearGradient(
-                  colors: [c.primary, c.positive],
-                ),
+                color: c.primary,
                 shape: RoundedSuperellipseBorder(
                   borderRadius: BorderRadius.circular(2),
                 ),
