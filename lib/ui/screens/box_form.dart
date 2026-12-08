@@ -491,7 +491,13 @@ class _BoxFormState extends State<BoxForm> {
                         color: Palette.neutral0.withValues(alpha: 0.16),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(boxIcons[_icon], color: light, size: 24),
+                      child: Center(
+                        child: DuotoneIcon(
+                          boxIcons[_icon] ?? LucideIcons.piggyBank,
+                          color: light,
+                          size: 24,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: Space.md),
                     Expanded(
@@ -539,10 +545,12 @@ class _BoxFormState extends State<BoxForm> {
                             color: _icon == e.key ? color : c.border,
                           ),
                         ),
-                        child: Icon(
-                          e.value,
-                          size: 22,
-                          color: _icon == e.key ? light : c.textSecondary,
+                        child: Center(
+                          child: DuotoneIcon(
+                            e.value,
+                            size: 22,
+                            color: _icon == e.key ? light : c.textSecondary,
+                          ),
                         ),
                       ),
                     ),
@@ -736,7 +744,13 @@ class _BoxEditSheetState extends State<BoxEditSheet> {
                     color: Palette.neutral0.withValues(alpha: 0.16),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(boxIcons[_icon], color: light, size: 22),
+                  child: Center(
+                    child: DuotoneIcon(
+                      boxIcons[_icon] ?? LucideIcons.piggyBank,
+                      color: light,
+                      size: 22,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: Space.md),
                 Expanded(
@@ -989,10 +1003,12 @@ class _BoxEditSheetState extends State<BoxEditSheet> {
                       color: _icon == e.key ? color : wellBg,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      e.value,
-                      size: 20,
-                      color: _icon == e.key ? light : c.textSecondary,
+                    child: Center(
+                      child: DuotoneIcon(
+                        e.value,
+                        size: 20,
+                        color: _icon == e.key ? light : c.textSecondary,
+                      ),
                     ),
                   ),
                 ),

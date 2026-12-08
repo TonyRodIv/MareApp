@@ -963,6 +963,10 @@ class DuotoneIcon extends StatelessWidget {
     LucideIcons.iceCreamBowl.codePoint: 'cake',
     LucideIcons.dog.codePoint: 'paw-print',
     LucideIcons.cat.codePoint: 'paw-print',
+    LucideIcons.piggyBank.codePoint: 'piggy-bank',
+    LucideIcons.baby.codePoint: 'baby',
+    LucideIcons.briefcase.codePoint: 'briefcase',
+    LucideIcons.target.codePoint: 'target',
   };
 
   @override

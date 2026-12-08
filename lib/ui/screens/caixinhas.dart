@@ -226,7 +226,9 @@ class _BoxRow extends StatelessWidget {
             color: box.colorValue.withValues(alpha: c.isDark ? 0.22 : 0.14),
             shape: BoxShape.circle,
           ),
-          child: Icon(box.iconData, size: 16, color: accent),
+          child: Center(
+            child: DuotoneIcon(box.iconData, size: 18, color: accent),
+          ),
         ),
       ),
       title: box.name,
@@ -342,10 +344,12 @@ class BoxDetail extends StatelessWidget {
                                 ),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                box.iconData,
-                                size: 42,
-                                color: c.tone(box.colorValue),
+                              child: Center(
+                                child: DuotoneIcon(
+                                  box.iconData,
+                                  size: 42,
+                                  color: c.tone(box.colorValue),
+                                ),
                               ),
                             ),
                           ),
