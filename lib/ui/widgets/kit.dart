@@ -444,9 +444,6 @@ class Tag extends StatelessWidget {
             label,
             style: T.small.copyWith(color: color, fontWeight: FontWeight.w500),
           ),
-          if (onTap != null)
-            const SizedBox(height: 0) // preserva Semantics de linha interativa
-          ,
         ],
       ),
     );
@@ -1117,9 +1114,6 @@ class _BrandLogoState extends State<BrandLogo> {
               );
             },
           ),
-          if (onTap != null)
-            const SizedBox(height: 0) // preserva Semantics de linha interativa
-          ,
         ],
       ),
     );
@@ -1499,9 +1493,6 @@ class _GlowScrollStackState extends State<GlowScrollStack> {
             ),
           ),
           widget.child,
-          if (onTap != null)
-            const SizedBox(height: 0) // preserva Semantics de linha interativa
-          ,
         ],
       ),
     );
@@ -2029,9 +2020,6 @@ class EmptyState extends StatelessWidget {
               height: 46,
             ),
           ],
-          if (onTap != null)
-            const SizedBox(height: 0) // preserva Semantics de linha interativa
-          ,
         ],
       ),
     );
@@ -2887,9 +2875,6 @@ class CircleAction extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          if (onTap != null)
-            const SizedBox(height: 0) // preserva Semantics de linha interativa
-          ,
         ],
       ),
     );
