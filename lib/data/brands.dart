@@ -943,7 +943,6 @@ const _smartEntries = <String, (IconData, String?)>{
   'curso': (LucideIcons.graduationCap, 'educacao'),
   'faculdade': (LucideIcons.graduationCap, 'educacao'),
   'escola': (LucideIcons.graduationCap, 'educacao'),
-  'mensalidade': (LucideIcons.graduationCap, 'educacao'),
   'cinema': (LucideIcons.clapperboard, 'lazer'),
   'filme': (LucideIcons.clapperboard, 'lazer'),
   'teatro': (LucideIcons.ticket, 'lazer'),
