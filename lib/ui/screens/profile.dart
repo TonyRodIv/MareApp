@@ -656,7 +656,7 @@ class SettingsScreen extends StatelessWidget {
           children: [
             _Row(
               icon: LucideIcons.info,
-              title: 'Sobre o maré',
+              title: 'Sobre o Contail',
               value: 'v1.6',
               onTap: () => push(context, const AboutScreen()),
             ),
@@ -975,8 +975,8 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: Space.sm),
               Text(
                 canPin
-                    ? 'Toque em um widget para fixar ou segure a tela inicial do celular → Widgets → maré.'
-                    : 'Segure a tela inicial do celular → Widgets → maré para adicionar.',
+                    ? 'Toque em um widget para fixar ou segure a tela inicial do celular → Widgets → Contail.'
+                    : 'Segure a tela inicial do celular → Widgets → Contail para adicionar.',
                 style: T.small.copyWith(color: c.textTertiary),
               ),
             ],
@@ -1495,7 +1495,7 @@ class SettingsScreen extends StatelessWidget {
     }
     final ok = await confirm(
       context,
-      title: 'Sair do maré?',
+      title: 'Sair do Contail?',
       message: msg,
       action: 'Sair',
     );
@@ -2324,7 +2324,7 @@ class AboutScreen extends StatelessWidget {
                       children: [
                         const BackChevron(),
                         Expanded(
-                          child: BarTitle('Sobre o maré', progress: progress),
+                          child: BarTitle('Sobre o Contail', progress: progress),
                         ),
                         const SizedBox(width: 44),
                       ],
@@ -2364,7 +2364,7 @@ class AboutScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: Space.sm),
                               Text(
-                                'O maré foi pensado para organizar seus gastos a partir do dia em que o seu salário cai — acompanhando saldo livre, metas em caixinhas, assinaturas e contas de um jeito simples, rápido e privado.',
+                                'O Contail foi pensado para organizar seus gastos a partir do dia em que o seu salário cai — acompanhando saldo livre, metas em caixinhas, assinaturas e contas de um jeito simples, rápido e privado.',
                                 style: T.label.copyWith(color: c.textSecondary),
                               ),
                               const SizedBox(height: Space.sm),

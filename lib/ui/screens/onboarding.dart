@@ -186,7 +186,11 @@ class _OnboardingState extends State<Onboarding> {
                 children: [
                   const SizedBox(height: Space.base),
                   if (_step > 0 && _step < _steps - 1) ...[
-                    _LinearProgress(progress: progress),
+                    _LinearProgress(
+                      progress: progress,
+                      step: _step,
+                      total: _steps - 2,
+                    ),
                     const SizedBox(height: Space.sm),
                     SizedBox(
                       height: 44,
@@ -194,7 +198,12 @@ class _OnboardingState extends State<Onboarding> {
                         children: [
                           BackChevron(onTap: () => _go(-1)),
                           const Spacer(),
-                          if (_canSkip)
+                          Text(
+                            '$_step de ${_steps - 2}',
+                            style: T.small.copyWith(color: c.textTertiary),
+                          ),
+                          if (_canSkip) ...[
+                            const SizedBox(width: Space.sm),
                             CupertinoButton(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: Space.sm,
@@ -205,6 +214,7 @@ class _OnboardingState extends State<Onboarding> {
                                 style: T.bodyStrong.copyWith(color: c.primary),
                               ),
                             ),
+                          ],
                         ],
                       ),
                     ),
@@ -294,7 +304,7 @@ class _OnboardingState extends State<Onboarding> {
             minimumSize: Size.zero,
             onPressed: () => importBackupFlow(context),
             child: Text(
-              'Já uso o maré: importar backup',
+              'Já uso o Contail: importar backup',
               style: T.label.copyWith(
                 color: c.textSecondary,
                 fontWeight: FontWeight.w500,
@@ -415,7 +425,11 @@ class _OnboardingState extends State<Onboarding> {
           children: [
             const Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [MareWordmark(size: 24)],
+              children: [
+                MareMark(size: 28),
+                SizedBox(width: Space.sm),
+                MareWordmark(size: 24),
+              ],
             ),
             const Spacer(),
             const _WelcomeShowcase(),
@@ -432,7 +446,7 @@ class _OnboardingState extends State<Onboarding> {
             Reveal(
               index: 2,
               child: Text(
-                'Saldo livre do ciclo, caixinhas que acumulam e assinaturas sob controle',
+                'Saldo livre, gastos detectados e parcelas sob controle em menos de 1 minuto.',
                 textAlign: TextAlign.center,
                 style: T.label.copyWith(color: c.textSecondary),
               ),
@@ -684,6 +698,17 @@ class _OnboardingState extends State<Onboarding> {
               controller: _salary,
               amounts: const [100, 250, 500, 1000],
             ),
+            if (_salary.value > 0) ...[
+              const SizedBox(height: Space.md),
+              BlurSwitcher(
+                alignment: Alignment.center,
+                child: Text(
+                  'Ritmo sugerido: ~${((_salary.value / 30) / 100).toStringAsFixed(0)} reais/dia no ciclo',
+                  key: ValueKey(_salary.value ~/ 3000),
+                  style: T.smallStrong.copyWith(color: c.positive),
+                ),
+              ),
+            ],
             const Spacer(),
             Keypad(controller: _salary),
             const SizedBox(height: Space.md),
@@ -858,7 +883,7 @@ class _OnboardingState extends State<Onboarding> {
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Text(
-                    'Apenas o maré acessa seu arquivo de backup numa pasta oculta do seu Drive.',
+                    'Apenas o Contail acessa seu arquivo de backup numa pasta oculta do seu Drive.',
                     style: T.small.copyWith(color: c.textSecondary),
                   ),
                 ),
@@ -881,6 +906,7 @@ class _OnboardingState extends State<Onboarding> {
 
   Widget _summary(BuildContext context) {
     final c = context.c;
+    final sync = context.sync;
     final cy = Cycle.of(DateTime.now(), _startDay);
     final last = cy.end.subtract(const Duration(days: 1));
     return Column(
@@ -897,10 +923,10 @@ class _OnboardingState extends State<Onboarding> {
                 ? Stack(
                     alignment: Alignment.bottomRight,
                     children: [
-                      Avatar(path: _avatarPath, name: _name.text, size: 88),
+                      Avatar(path: _avatarPath, name: _name.text, size: 84),
                       Container(
-                        width: 30,
-                        height: 30,
+                        width: 28,
+                        height: 28,
                         decoration: BoxDecoration(
                           color: c.primary,
                           shape: BoxShape.circle,
@@ -908,23 +934,23 @@ class _OnboardingState extends State<Onboarding> {
                         child: Icon(
                           LucideIcons.check,
                           color: c.onPrimary,
-                          size: 16,
+                          size: 15,
                         ),
                       ),
                     ],
                   )
                 : Container(
-                    width: 80,
-                    height: 80,
+                    width: 76,
+                    height: 76,
                     decoration: BoxDecoration(
                       color: c.primarySoft,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(LucideIcons.check, color: c.primary, size: 36),
+                    child: Icon(LucideIcons.check, color: c.primary, size: 34),
                   ),
           ),
         ),
-        const SizedBox(height: Space.lg),
+        const SizedBox(height: Space.base),
         Reveal(
           index: 1,
           child: Text(
@@ -933,46 +959,75 @@ class _OnboardingState extends State<Onboarding> {
             style: T.title.copyWith(color: c.text),
           ),
         ),
-        const SizedBox(height: Space.sm),
-        if (_salary.value > 0) ...[
-          Reveal(
-            index: 2,
-            child: Text(
-              'Saldo livre de ${cy.label()}',
-              style: T.label.copyWith(color: c.textSecondary),
+        const SizedBox(height: Space.base),
+        Reveal(
+          index: 2,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(Space.base),
+            decoration: ShapeDecoration(
+              color: c.card,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(Space.radiusCard),
+                side: BorderSide(color: c.border.withValues(alpha: 0.5)),
+              ),
+            ),
+            child: Column(
+              children: [
+                if (_salary.value > 0) ...[
+                  Text(
+                    'Saldo livre de ${cy.label()}',
+                    style: T.small.copyWith(color: c.textSecondary),
+                  ),
+                  const SizedBox(height: 4),
+                  SpringBuilder(
+                    value: _salary.value.toDouble(),
+                    from: 0,
+                    spring: Springs.settle,
+                    builder: (_, v, _) => MoneyText(
+                      v.round(),
+                      style: T.displayLg,
+                      color: c.primary,
+                    ),
+                  ),
+                  const SizedBox(height: Space.md),
+                ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Ciclo atual',
+                      style: T.small.copyWith(color: c.textSecondary),
+                    ),
+                    Text(
+                      '${cy.start.day}/${cy.start.month} a ${last.day}/${last.month} · Dia $_startDay',
+                      style: T.smallStrong.copyWith(color: c.text),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Backup na nuvem',
+                      style: T.small.copyWith(color: c.textSecondary),
+                    ),
+                    Text(
+                      sync.isConnected ? 'Google Drive ativo' : 'Local no aparelho',
+                      style: T.smallStrong.copyWith(
+                        color: sync.isConnected ? c.positive : c.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: Space.sm),
-          SpringBuilder(
-            value: _salary.value.toDouble(),
-            from: 0,
-            spring: Springs.settle,
-            builder: (_, v, _) => MoneyText(
-              v.round(),
-              style: T.displayLg,
-              color: c.primary,
-            ),
-          ),
-          const SizedBox(height: Space.xs),
-          Reveal(
-            index: 3,
-            child: Text(
-              'Ciclo de ${cy.start.day}/${cy.start.month} a ${last.day}/${last.month}',
-              style: T.label.copyWith(color: c.textSecondary),
-            ),
-          ),
-        ] else
-          Reveal(
-            index: 2,
-            child: Text(
-              'Você pode informar o salário depois no seu perfil.',
-              textAlign: TextAlign.center,
-              style: T.label.copyWith(color: c.textSecondary),
-            ),
-          ),
+        ),
         const Spacer(),
         Reveal(
-          index: 4,
+          index: 3,
           child: Text(
             'Que tal já registrar seu primeiro gasto para acompanhar seu ciclo desde agora?',
             textAlign: TextAlign.center,
@@ -1022,247 +1077,96 @@ class _OnboardingState extends State<Onboarding> {
   }
 }
 
-/// Composição visual flutuante da tela de boas-vindas (cards preview + ícones orbitando).
+/// Composição visual limpa da tela de boas-vindas (sem ornamentos flutuantes).
 class _WelcomeShowcase extends StatelessWidget {
   const _WelcomeShowcase();
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: SizedBox(
-        height: 248,
-        width: 320,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 224,
-              height: 224,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: c.border.withValues(alpha: 0.45)),
-              ),
-            ),
-            Container(
-              width: 152,
-              height: 152,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: c.primary.withValues(alpha: c.isDark ? 0.12 : 0.08),
-              ),
-            ),
-            Positioned(
-              top: 8,
-              left: 8,
-              child: Reveal(
-                index: 1,
-                dy: 12,
-                child: Transform.rotate(
-                  angle: -0.06,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.md,
-                      vertical: Space.sm,
-                    ),
-                    decoration: ShapeDecoration(
-                      color: c.primary,
-                      shadows: [
-                        BoxShadow(
-                          color: c.primary.withValues(alpha: 0.32),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                      shape: RoundedSuperellipseBorder(
-                        borderRadius: BorderRadius.circular(Space.radiusField),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          LucideIcons.piggyBank,
-                          size: 16,
-                          color: c.onPrimary,
-                        ),
-                        const SizedBox(width: Space.sm),
-                        Text(
-                          'Viagem · +R\$ 300',
-                          style: T.smallStrong.copyWith(color: c.onPrimary),
-                        ),
-                      ],
-                    ),
-                  ),
+    return SpringBuilder(
+      value: 1,
+      from: 0.90,
+      spring: Springs.body,
+      builder: (_, t, _) => Transform.scale(
+        scale: t,
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(maxWidth: 340),
+          padding: const EdgeInsets.all(Space.gutter),
+          decoration: ShapeDecoration(
+            color: c.card,
+            shadows: [
+              BoxShadow(
+                color: Palette.neutral950.withValues(
+                  alpha: c.isDark ? 0.42 : 0.07,
                 ),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
               ),
+            ],
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(Space.radiusCard),
+              side: BorderSide(color: c.border.withValues(alpha: 0.7)),
             ),
-            Positioned(
-              top: 18,
-              right: 20,
-              child: Reveal(
-                index: 2,
-                dy: 10,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: c.card,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.border),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 12,
-                        offset: Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    LucideIcons.trendingUp,
-                    size: 20,
-                    color: c.positive,
-                  ),
-                ),
-              ),
-            ),
-            SpringBuilder(
-              value: 1,
-              from: 0.88,
-              spring: Springs.body,
-              builder: (_, t, _) => Transform.scale(
-                scale: t,
-                child: Container(
-                  width: 272,
-                  padding: const EdgeInsets.all(Space.base),
-                  decoration: ShapeDecoration(
-                    color: c.card,
-                    shadows: [
-                      BoxShadow(
-                        color: Palette.neutral950.withValues(
-                          alpha: c.isDark ? 0.45 : 0.08,
-                        ),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                    shape: RoundedSuperellipseBorder(
-                      borderRadius: BorderRadius.circular(Space.radiusCard),
-                      side: BorderSide(color: c.border.withValues(alpha: 0.8)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  MareMark(size: 28, onDark: c.isDark),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Text(
+                      'Saldo livre do ciclo',
+                      style: T.small.copyWith(color: c.textSecondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          MareMark(size: 24, onDark: c.isDark),
-                          const SizedBox(width: Space.sm),
-                          Expanded(
-                            child: Text(
-                              'Saldo livre',
-                              style: T.small.copyWith(color: c.textSecondary),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: Space.sm),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Space.sm,
-                              vertical: 2,
-                            ),
-                            decoration: ShapeDecoration(
-                              color: c.positiveSoft,
-                              shape: RoundedSuperellipseBorder(
-                                borderRadius: BorderRadius.circular(
-                                  Space.radiusSm,
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              'No ritmo',
-                              style: T.smallStrong.copyWith(color: c.positive),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Space.sm),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'R\$ 2.450,00',
-                          style: T.title.copyWith(color: c.text),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                  Tag('No ritmo', bg: c.positiveSoft, fg: c.positive),
+                ],
               ),
-            ),
-            Positioned(
-              bottom: 10,
-              right: 4,
-              child: Reveal(
-                index: 3,
-                dy: 12,
-                child: Transform.rotate(
-                  angle: 0.04,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.md,
-                      vertical: Space.sm,
-                    ),
-                    decoration: ShapeDecoration(
-                      color: c.cardAlt,
-                      shape: RoundedSuperellipseBorder(
-                        borderRadius: BorderRadius.circular(Space.radiusField),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(LucideIcons.tv, size: 16, color: c.primary),
-                        const SizedBox(width: Space.sm),
-                        Text(
-                          'Assinaturas · R\$ 119',
-                          style: T.smallStrong.copyWith(color: c.text),
-                        ),
-                      ],
+              const SizedBox(height: Space.sm),
+              Text(
+                'R\$ 2.450,00',
+                style: T.display.copyWith(color: c.text),
+              ),
+              const SizedBox(height: Space.base),
+              Container(
+                height: 1,
+                color: c.border.withValues(alpha: 0.35),
+              ),
+              const SizedBox(height: Space.md),
+              Row(
+                children: [
+                  Icon(LucideIcons.bellRing, size: 15, color: c.primary),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Text(
+                      'Detecta compras de bancos e carteiras',
+                      style: T.small.copyWith(color: c.textSecondary),
                     ),
                   ),
-                ),
+                ],
               ),
-            ),
-            Positioned(
-              bottom: 20,
-              left: 24,
-              child: Reveal(
-                index: 2,
-                dy: 10,
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: c.card,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.border),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 12,
-                        offset: Offset(0, 4),
-                      ),
-                    ],
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(LucideIcons.layers, size: 15, color: c.positive),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Text(
+                      'Parcelas, caixinhas e divisão da casa',
+                      style: T.small.copyWith(color: c.textSecondary),
+                    ),
                   ),
-                  child: Icon(LucideIcons.receipt, size: 18, color: c.accent),
-                ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1272,7 +1176,13 @@ class _WelcomeShowcase extends StatelessWidget {
 /// Barra de progresso linear fina no topo, estilo minimalista.
 class _LinearProgress extends StatelessWidget {
   final double progress;
-  const _LinearProgress({required this.progress});
+  final int step;
+  final int total;
+  const _LinearProgress({
+    required this.progress,
+    this.step = 1,
+    this.total = 6,
+  });
 
   @override
   Widget build(BuildContext context) {

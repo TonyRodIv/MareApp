@@ -1186,9 +1186,9 @@ class Avatar extends StatelessWidget {
   }
 }
 
-// ── Marca maré. ─────────────────────────────────────────────
+// ── Marca Contail ───────────────────────────────────────────
 
-/// Símbolo: círculo com a onda (identidade visual).
+/// Símbolo da carteira (KV1 V1 · Índigo & Menta).
 class MareMark extends StatelessWidget {
   final double size;
   final bool onDark;
@@ -1203,42 +1203,51 @@ class _MarkPainter extends CustomPainter {
   _MarkPainter(this.onDark);
   @override
   void paint(Canvas canvas, Size s) {
-    final r = s.width / 2;
-    final circle = Path()
-      ..addOval(Rect.fromCircle(center: Offset(r, r), radius: r));
+    final k = s.width / 256.0;
     canvas.save();
-    canvas.clipPath(circle);
-    canvas.drawRect(
-      Offset.zero & s,
-      Paint()
-        ..color = onDark
-            ? Palette.brandMist.withValues(alpha: 0.85)
-            : Palette.brandDeep,
-    );
-    final y = s.height * 0.52;
-    Path wave(double dy) => Path()
-      ..moveTo(0, y + dy)
-      ..cubicTo(
-        s.width * 0.25,
-        y - s.height * 0.12 + dy,
-        s.width * 0.5,
-        y + s.height * 0.12 + dy,
-        s.width * 0.75,
-        y + dy,
-      )
-      ..quadraticBezierTo(
-        s.width * 0.9,
-        y - s.height * 0.08 + dy,
-        s.width,
-        y - s.height * 0.02 + dy,
-      )
-      ..lineTo(s.width, s.height)
-      ..lineTo(0, s.height)
+    canvas.scale(k, k);
+
+    // Aba traseira índigo escuro
+    final flap = Path()
+      ..moveTo(60, 104)
+      ..lineTo(60, 72)
+      ..cubicTo(60, 66, 65, 61, 72, 60)
+      ..lineTo(182, 48)
+      ..cubicTo(194, 47, 202, 55, 202, 66)
+      ..lineTo(202, 104)
       ..close();
-    canvas.drawPath(wave(-s.height * 0.03), Paint()..color = Palette.brandDot);
-    canvas.drawPath(
-      wave(s.height * 0.02),
-      Paint()..color = onDark ? Palette.brandDeep : Palette.brandSky,
+    canvas.drawPath(flap, Paint()..color = const Color(0xFF3730A3));
+
+    // Cartão menta
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(50, 64, 134, 46),
+        const Radius.circular(14),
+      ),
+      Paint()..color = const Color(0xFF30D158),
+    );
+
+    // Corpo principal índigo
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(30, 88, 188, 122),
+        const Radius.circular(34),
+      ),
+      Paint()..color = const Color(0xFF5E5CE6),
+    );
+
+    // Fecho + pino
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(146, 128, 80, 42),
+        const Radius.circular(21),
+      ),
+      Paint()..color = const Color(0xFF818CF8),
+    );
+    canvas.drawCircle(
+      const Offset(169, 149),
+      9,
+      Paint()..color = const Color(0xFF1E1B4B),
     );
     canvas.restore();
   }
@@ -1247,20 +1256,20 @@ class _MarkPainter extends CustomPainter {
   bool shouldRepaint(_MarkPainter old) => old.onDark != onDark;
 }
 
-/// Wordmark "maré." com o ponto em ciano.
+/// Wordmark "Contail." com acento em menta.
 class MareWordmark extends StatelessWidget {
   final double size;
   final Color? color;
   const MareWordmark({super.key, this.size = 22, this.color});
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'maré',
+    label: 'Contail',
     excludeSemantics: true,
     child: Text.rich(
       TextSpan(
         children: [
           TextSpan(
-            text: 'maré',
+            text: 'Contail',
             style: T.headline.copyWith(
               fontSize: size,
               fontWeight: FontWeight.w700,
@@ -1273,7 +1282,7 @@ class MareWordmark extends StatelessWidget {
             style: T.headline.copyWith(
               fontSize: size,
               fontWeight: FontWeight.w700,
-              color: Palette.brandDot,
+              color: const Color(0xFF30D158),
             ),
           ),
         ],

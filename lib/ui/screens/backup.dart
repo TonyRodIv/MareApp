@@ -62,7 +62,7 @@ Future<void> exportBackupFlow(BuildContext context) async {
         await SharePlus.instance.share(
           ShareParams(
             files: [XFile(file.path, mimeType: 'application/json')],
-            subject: 'Backup do maré',
+            subject: 'Backup do Contail',
             sharePositionOrigin: origin,
           ),
         );
@@ -95,7 +95,7 @@ Future<void> importBackupFlow(BuildContext context) async {
     title: 'Importar backup',
     message: hasData
         ? 'Os dados atuais deste celular serão substituídos pelos do backup.'
-        : 'Restaure do Google Drive ou de um arquivo/texto do maré.',
+        : 'Restaure do Google Drive ou de um arquivo/texto do Contail.',
     actions: [
       if (sync.isSupportedPlatform)
         const SheetAction(

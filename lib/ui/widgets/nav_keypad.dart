@@ -347,7 +347,7 @@ class SideNavRail extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(11),
                               ),
                               child: Icon(
-                                LucideIcons.waves,
+                                LucideIcons.wallet,
                                 size: 18,
                                 color: c.primary,
                               ),
@@ -355,7 +355,7 @@ class SideNavRail extends StatelessWidget {
                             if (expanded) ...[
                               const SizedBox(width: Space.sm),
                               Text(
-                                'maré',
+                                'Contail',
                                 style: T.title.copyWith(
                                   color: c.text,
                                   fontWeight: FontWeight.w700,

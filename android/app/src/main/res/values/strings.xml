@@ -16,5 +16,5 @@
     <string name="widget_split_desc">Mostra o total em aberto das suas divisões entre pessoas.</string>
     <string name="widget_quick_add_label">Adicionar gasto rápido</string>
     <string name="widget_quick_add_desc">Atalho direto para registrar um novo gasto.</string>
-    <string name="notif_listener_label">Detectar gastos de bancos (maré)</string>
+    <string name="notif_listener_label">Detectar gastos de bancos (Contail)</string>
 </resources>

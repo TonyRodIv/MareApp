@@ -119,7 +119,7 @@ class _MareAppState extends State<MareApp> with WidgetsBindingObserver {
               child: AppTheme(
                 colors: colors,
                 child: CupertinoApp(
-                  title: 'maré',
+                  title: 'Contail',
                   debugShowCheckedModeBanner: false,
                   theme: cupertinoThemeFor(colors),
                   locale: const Locale('pt', 'BR'),

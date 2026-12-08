@@ -194,7 +194,7 @@ class SyncScreen extends StatelessWidget {
 
                         const SizedBox(height: Space.lg),
                         Text(
-                          'O maré guarda apenas um arquivo privado na pasta oculta do app no seu Google Drive e não acessa nenhum outro arquivo seu.',
+                          'O Contail guarda apenas um arquivo privado na pasta oculta do app no seu Google Drive e não acessa nenhum outro arquivo seu.',
                           textAlign: TextAlign.center,
                           style: T.small.copyWith(color: c.textTertiary),
                         ),
@@ -214,7 +214,7 @@ class SyncScreen extends StatelessWidget {
     final chosen = await actionSheet<SyncFrequency>(
       context,
       title: 'Frequência da sincronização',
-      message: 'Com que frequência o maré verifica atualizações no Drive.',
+      message: 'Com que frequência o Contail verifica atualizações no Drive.',
       actions: [
         for (final f in SyncFrequency.values)
           SheetAction(

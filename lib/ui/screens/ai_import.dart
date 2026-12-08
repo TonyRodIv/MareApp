@@ -394,7 +394,7 @@ class _AiImportScreenState extends State<AiImportScreen> {
         '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
 
     return '''
-Converta os dados financeiros que vou te enviar (fatura, extrato, lista de gastos, planilha ou anotações) em um único bloco JSON pronto para importar no app maré.
+Converta os dados financeiros que vou te enviar (fatura, extrato, lista de gastos, planilha ou anotações) em um único bloco JSON pronto para importar no app Contail.
 
 Regras obrigatórias:
 - Responda APENAS com um bloco de código ```json válido, sem texto extra antes ou depois.
