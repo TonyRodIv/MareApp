@@ -1,7 +1,7 @@
-# Contail — Design System (`DESIGN.md`)
+# Contaí — Design System (`DESIGN.md`)
 
 ## Marca & Identidade Visual
-- **Nome:** `Contail.`
+- **Nome:** `Contaí` (wordmark `Conta` + `í` em menta `#30D158`, sem ponto final)
 - **Símbolo:** Carteira dobrada KV1 V1 (`assets/icon/logo.svg`) — aba traseira índigo escuro (`#3730A3`), cartão menta (`#30D158`), corpo índigo (`#5E5CE6`) e fecho (`#818CF8` / `#1E1B4B`).
 - **Ícone do App:** Fundo escuro sólido (`#111318`), ícone em proporção equilibrada (`scale 0.62` no foreground adaptativo).
 

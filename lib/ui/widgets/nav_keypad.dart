@@ -355,7 +355,7 @@ class SideNavRail extends StatelessWidget {
                             if (expanded) ...[
                               const SizedBox(width: Space.sm),
                               Text(
-                                'Contail',
+                                'Contaí',
                                 style: T.title.copyWith(
                                   color: c.text,
                                   fontWeight: FontWeight.w700,

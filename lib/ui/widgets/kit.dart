@@ -1186,7 +1186,7 @@ class Avatar extends StatelessWidget {
   }
 }
 
-// ── Marca Contail ───────────────────────────────────────────
+// ── Marca Contaí ───────────────────────────────────────────
 
 /// Símbolo da carteira (KV1 V1 · Índigo & Menta).
 class MareMark extends StatelessWidget {
@@ -1256,20 +1256,20 @@ class _MarkPainter extends CustomPainter {
   bool shouldRepaint(_MarkPainter old) => old.onDark != onDark;
 }
 
-/// Wordmark "Contail." com acento em menta.
+/// Wordmark "Contaí" com o "í" em menta.
 class MareWordmark extends StatelessWidget {
   final double size;
   final Color? color;
   const MareWordmark({super.key, this.size = 22, this.color});
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Contail',
+    label: 'Contaí',
     excludeSemantics: true,
     child: Text.rich(
       TextSpan(
         children: [
           TextSpan(
-            text: 'Contail',
+            text: 'Conta',
             style: T.headline.copyWith(
               fontSize: size,
               fontWeight: FontWeight.w700,
@@ -1278,11 +1278,12 @@ class MareWordmark extends StatelessWidget {
             ),
           ),
           TextSpan(
-            text: '.',
+            text: 'í',
             style: T.headline.copyWith(
               fontSize: size,
               fontWeight: FontWeight.w700,
               color: const Color(0xFF30D158),
+              letterSpacing: -0.3,
             ),
           ),
         ],

@@ -304,7 +304,7 @@ class _OnboardingState extends State<Onboarding> {
             minimumSize: Size.zero,
             onPressed: () => importBackupFlow(context),
             child: Text(
-              'Já uso o Contail: importar backup',
+              'Já uso o Contaí: importar backup',
               style: T.label.copyWith(
                 color: c.textSecondary,
                 fontWeight: FontWeight.w500,
@@ -883,7 +883,7 @@ class _OnboardingState extends State<Onboarding> {
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Text(
-                    'Apenas o Contail acessa seu arquivo de backup numa pasta oculta do seu Drive.',
+                    'Apenas o Contaí acessa seu arquivo de backup numa pasta oculta do seu Drive.',
                     style: T.small.copyWith(color: c.textSecondary),
                   ),
                 ),
