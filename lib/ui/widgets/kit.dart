@@ -1376,7 +1376,7 @@ class _MarkPainter extends CustomPainter {
   bool shouldRepaint(_MarkPainter old) => old.onDark != onDark;
 }
 
-/// Wordmark "Contaí" com o "í" em menta.
+/// Wordmark "Contaí" com o "í" na cor secundária do tema.
 class MareWordmark extends StatelessWidget {
   final double size;
   final Color? color;
@@ -1402,7 +1402,7 @@ class MareWordmark extends StatelessWidget {
             style: T.headline.copyWith(
               fontSize: size,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF30D158),
+              color: context.c.accentWarm,
               letterSpacing: -0.3,
             ),
           ),

@@ -942,6 +942,87 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 style: T.small.copyWith(color: c.textSecondary),
               ),
             )
+          : data.length == 1
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Row(
+                  children: [
+                    IconBadge(
+                      data.first.key.icon,
+                      rows.first.$3,
+                      size: w < 240 ? 36 : 42,
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            data.first.key.label,
+                            style: T.bodyStrong.copyWith(color: c.text),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          MoneyText(
+                            data.first.value,
+                            hidden: hidden,
+                            style: T.small.copyWith(color: c.textSecondary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.md),
+                SpringBar(
+                  fraction: 1.0,
+                  color: rows.first.$3,
+                  track: c.cardAlt,
+                  height: 8,
+                ),
+              ],
+            )
+          : data.length == 2
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                for (var i = 0; i < 2; i++) ...[
+                  if (i > 0) const SizedBox(height: Space.md),
+                  Row(
+                    children: [
+                      DuotoneIcon(
+                        data[i].key.icon,
+                        size: 18,
+                        color: rows[i].$3,
+                      ),
+                      const SizedBox(width: Space.sm),
+                      Expanded(
+                        child: Text(
+                          data[i].key.label,
+                          style: T.smallStrong.copyWith(color: c.text),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: Space.xs),
+                      Text(
+                        '${(rows[i].$2 / total * 100).round()}%',
+                        style: T.smallStrong.copyWith(color: rows[i].$3),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  SpringBar(
+                    fraction: (rows[i].$2 / total).clamp(0.0, 1.0),
+                    color: rows[i].$3,
+                    track: c.cardAlt,
+                    height: 6,
+                  ),
+                ],
+              ],
+            )
           : w < 240
           ? Column(
               mainAxisAlignment: MainAxisAlignment.end,

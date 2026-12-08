@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/money.dart';
 import '../../core/theme.dart';
+import '../../data/brands.dart';
 import '../../data/models.dart';
 import '../../data/store.dart';
 import '../../data/validation.dart';
