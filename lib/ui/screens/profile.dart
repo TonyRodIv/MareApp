@@ -1458,59 +1458,61 @@ class SettingsScreen extends StatelessWidget {
                             col,
                             isDark: c.isDark,
                           );
-                          return Pressable(
-                            scale: 0.96,
-                            onTap: () => s.setAccentColor(col.toARGB32()),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              width: tileW,
-                              height: 78,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: Space.xs,
-                                vertical: Space.xs,
-                              ),
-                              decoration: ShapeDecoration(
-                                color: selected ? selBg : wellBg,
-                                shape: RoundedSuperellipseBorder(
-                                  borderRadius: BorderRadius.circular(18),
+                          return Semantics(
+                            selected: selected,
+                            label: 'Tema ${themeSpec.name}',
+                            child: Pressable(
+                              scale: 0.96,
+                              onTap: () => s.setAccentColor(col.toARGB32()),
+                              child: AnimatedContainer(
+                                duration: reduceMotion(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 180),
+                                width: tileW,
+                                constraints: const BoxConstraints(minHeight: 82),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Space.xs,
+                                  vertical: Space.sm,
                                 ),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [col, themeSpec.secondaryGlow],
+                                decoration: ShapeDecoration(
+                                  color: selected ? selBg : wellBg,
+                                  shape: RoundedSuperellipseBorder(
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 34,
+                                      height: 34,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: col,
                                       ),
+                                      child: selected
+                                          ? Center(
+                                              child: Icon(
+                                                LucideIcons.check,
+                                                size: 16,
+                                                color: onColor(col),
+                                              ),
+                                            )
+                                          : null,
                                     ),
-                                    child: selected
-                                        ? Center(
-                                            child: Icon(
-                                              LucideIcons.check,
-                                              size: 15,
-                                              color: onColor(col),
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    themeSpec.name,
-                                    style:
-                                        (selected ? T.smallStrong : T.small)
-                                            .copyWith(
-                                              color: selected ? selFg : c.text,
-                                            ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      themeSpec.name,
+                                      style:
+                                          (selected ? T.smallStrong : T.small)
+                                              .copyWith(
+                                                color: selected ? selFg : c.text,
+                                              ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );

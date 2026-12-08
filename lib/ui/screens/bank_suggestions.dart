@@ -968,7 +968,7 @@ class _BankSuggestionDetailSheetState
           const FieldLabel('Categoria'),
           SelectField(
             bg: fieldBg,
-            leading: Icon(cat.icon, size: 18, color: c.tone(cat.color)),
+            leading: DuotoneIcon(cat.icon, size: 18, color: c.tone(cat.color)),
             value: cat.label,
             placeholder: 'Escolher categoria',
             onTap: () async {

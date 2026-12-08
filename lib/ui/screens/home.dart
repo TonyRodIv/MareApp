@@ -892,7 +892,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       colors: [for (final r in rows) r.$3],
       center: data.isEmpty
           ? null
-          : Icon(data.first.key.icon, size: 22, color: rows.first.$3),
+          : DuotoneIcon(data.first.key.icon, size: 24, color: rows.first.$3),
     );
 
     Widget legend(int maxRows) => Column(

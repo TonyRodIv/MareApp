@@ -704,6 +704,82 @@ const _brandSpecs = <String, BrandSpec>{
   'unimed': BrandSpec('unimed.coop.br', categoryId: 'saude'),
   'amil': BrandSpec('amil.com.br', categoryId: 'saude'),
   'sulamerica': BrandSpec('sulamerica.com.br', categoryId: 'saude'),
+
+  // Bancos e carteiras
+  'nubank': BrandSpec('nubank.com.br', bg: Color(0xFF820AD1), accent: Color(0xFF820AD1), categoryId: 'contas'),
+  'inter': BrandSpec('inter.co', bg: Color(0xFFFF7A00), accent: Color(0xFFFF7A00), categoryId: 'contas'),
+  'itau': BrandSpec('itau.com.br', bg: Color(0xFFEC7000), accent: Color(0xFFEC7000), categoryId: 'contas'),
+  'bradesco': BrandSpec('banco.bradesco', bg: Color(0xFFCC092F), accent: Color(0xFFCC092F), categoryId: 'contas'),
+  'santander': BrandSpec('santander.com.br', bg: Color(0xFFEC0000), accent: Color(0xFFEC0000), categoryId: 'contas'),
+  'banco do brasil': BrandSpec('bb.com.br', bg: Color(0xFFFBF600), accent: Color(0xFF0038A8), categoryId: 'contas'),
+  'caixa': BrandSpec('caixa.gov.br', bg: Color(0xFF005CA9), accent: Color(0xFF005CA9), categoryId: 'contas'),
+  'c6 bank': BrandSpec('c6bank.com.br', bg: Color(0xFF1A1A1A), accent: Color(0xFF1A1A1A), categoryId: 'contas'),
+  'btg': BrandSpec('btgpactual.com', categoryId: 'contas'),
+  'picpay': BrandSpec('picpay.com', bg: Color(0xFF11C76F), accent: Color(0xFF11C76F), categoryId: 'contas'),
+  'pagbank': BrandSpec('pagseguro.uol.com.br', categoryId: 'contas'),
+  'mercadopago': BrandSpec('mercadopago.com.br', categoryId: 'contas'),
+  'mercado pago': BrandSpec('mercadopago.com.br', categoryId: 'contas'),
+  'recargapay': BrandSpec('recargapay.com.br', categoryId: 'contas'),
+  'wise': BrandSpec('wise.com', bg: Color(0xFF9FE870), accent: Color(0xFF163300), categoryId: 'viagem'),
+  'nomad': BrandSpec('nomadglobal.com', categoryId: 'viagem'),
+
+  // Mercados, petshops e alimentação rápida
+  'atacadao': BrandSpec('atacadao.com.br', categoryId: 'alimentacao'),
+  'carrefour': BrandSpec('carrefour.com.br', categoryId: 'alimentacao'),
+  'pao de acucar': BrandSpec('paodeacucar.com', categoryId: 'alimentacao'),
+  'extra': BrandSpec('clubeextra.com.br', categoryId: 'alimentacao'),
+  'swift': BrandSpec('swift.com.br', categoryId: 'alimentacao'),
+  'mcdonalds': BrandSpec('mcdonalds.com.br', bg: Color(0xFFDA291C), accent: Color(0xFFDA291C), categoryId: 'alimentacao'),
+  'burger king': BrandSpec('burgerking.com.br', categoryId: 'alimentacao'),
+  'starbucks': BrandSpec('starbucks.com.br', bg: Color(0xFF00704A), accent: Color(0xFF00704A), categoryId: 'alimentacao'),
+  'outback': BrandSpec('outback.com.br', categoryId: 'alimentacao'),
+  'subway': BrandSpec('subway.com', categoryId: 'alimentacao'),
+  'dominos': BrandSpec('dominos.com.br', categoryId: 'alimentacao'),
+  'madero': BrandSpec('restaurantemadero.com.br', categoryId: 'alimentacao'),
+  'coco bambu': BrandSpec('cocobambu.com', categoryId: 'alimentacao'),
+  'cobasi': BrandSpec('cobasi.com.br', categoryId: 'pets'),
+  'petz': BrandSpec('petz.com.br', categoryId: 'pets'),
+  'petlove': BrandSpec('petlove.com.br', categoryId: 'pets'),
+
+  // Varejo, tech, moda e beleza
+  'shopee': BrandSpec('shopee.com.br', bg: Color(0xFFEE4D2D), accent: Color(0xFFEE4D2D), categoryId: 'compras'),
+  'shein': BrandSpec('br.shein.com', bg: Color(0xFF18181B), accent: Color(0xFF18181B), categoryId: 'moda'),
+  'aliexpress': BrandSpec('aliexpress.com', categoryId: 'compras'),
+  'magalu': BrandSpec('magazineluiza.com.br', bg: Color(0xFF0086FF), accent: Color(0xFF0086FF), categoryId: 'compras'),
+  'magazine luiza': BrandSpec('magazineluiza.com.br', bg: Color(0xFF0086FF), accent: Color(0xFF0086FF), categoryId: 'compras'),
+  'casas bahia': BrandSpec('casasbahia.com.br', categoryId: 'compras'),
+  'kabum': BrandSpec('kabum.com.br', bg: Color(0xFFFF6500), accent: Color(0xFFFF6500), categoryId: 'tecnologia'),
+  'pichau': BrandSpec('pichau.com.br', categoryId: 'tecnologia'),
+  'centauro': BrandSpec('centauro.com.br', categoryId: 'moda'),
+  'netshoes': BrandSpec('netshoes.com.br', categoryId: 'moda'),
+  'decathlon': BrandSpec('decathlon.com.br', categoryId: 'lazer'),
+  'renner': BrandSpec('lojasrenner.com.br', categoryId: 'moda'),
+  'riachuelo': BrandSpec('riachuelo.com.br', categoryId: 'moda'),
+  'zara': BrandSpec('zara.com', categoryId: 'moda'),
+  'boticario': BrandSpec('boticario.com.br', categoryId: 'moda'),
+  'o boticario': BrandSpec('boticario.com.br', categoryId: 'moda'),
+  'natura': BrandSpec('natura.com.br', categoryId: 'moda'),
+  'sephora': BrandSpec('sephora.com.br', categoryId: 'moda'),
+
+  // Mobilidade, viagens, cinema e cursos
+  '99': BrandSpec('99app.com', bg: Color(0xFFFFD100), accent: Color(0xFFFFD100), categoryId: 'transporte'),
+  '99pop': BrandSpec('99app.com', bg: Color(0xFFFFD100), accent: Color(0xFFFFD100), categoryId: 'transporte'),
+  'indriver': BrandSpec('indrive.com', categoryId: 'transporte'),
+  'localiza': BrandSpec('localiza.com', bg: Color(0xFF007A33), accent: Color(0xFF007A33), categoryId: 'transporte'),
+  'movida': BrandSpec('movida.com.br', categoryId: 'transporte'),
+  'azul': BrandSpec('voeazul.com.br', categoryId: 'viagem'),
+  'gol': BrandSpec('voegol.com.br', categoryId: 'viagem'),
+  'latam': BrandSpec('latamairlines.com', categoryId: 'viagem'),
+  'booking': BrandSpec('booking.com', bg: Color(0xFF003580), accent: Color(0xFF003580), categoryId: 'viagem'),
+  'airbnb': BrandSpec('airbnb.com.br', bg: Color(0xFFFF5A5F), accent: Color(0xFFFF5A5F), categoryId: 'viagem'),
+  'decolar': BrandSpec('decolar.com', categoryId: 'viagem'),
+  'cinemark': BrandSpec('cinemark.com.br', categoryId: 'lazer'),
+  'cinepolis': BrandSpec('cinepolis.com.br', categoryId: 'lazer'),
+  'sympla': BrandSpec('sympla.com.br', categoryId: 'lazer'),
+  'ingresso.com': BrandSpec('ingresso.com', categoryId: 'lazer'),
+  'alura': BrandSpec('alura.com.br', categoryId: 'educacao'),
+  'udemy': BrandSpec('udemy.com', categoryId: 'educacao'),
+  'coursera': BrandSpec('coursera.org', categoryId: 'educacao'),
 };
 
 /// Palavras-chave do dia a dia e jogos multiplataforma → (ícone Lucide, categoria).
@@ -782,7 +858,26 @@ const _smartEntries = <String, (IconData, String?)>{
   'supermercado': (LucideIcons.shoppingCart, 'alimentacao'),
   'feira': (LucideIcons.apple, 'alimentacao'),
   'hortifruti': (LucideIcons.apple, 'alimentacao'),
+  'sacolao': (LucideIcons.apple, 'alimentacao'),
+  'quitanda': (LucideIcons.apple, 'alimentacao'),
   'lanche': (LucideIcons.sandwich, 'alimentacao'),
+  'lanchonete': (LucideIcons.sandwich, 'alimentacao'),
+  'salgado': (LucideIcons.sandwich, 'alimentacao'),
+  'restaurante': (LucideIcons.utensils, 'alimentacao'),
+  'almoco': (LucideIcons.utensils, 'alimentacao'),
+  'jantar': (LucideIcons.utensils, 'alimentacao'),
+  'marmita': (LucideIcons.utensils, 'alimentacao'),
+  'sushi': (LucideIcons.utensils, 'alimentacao'),
+  'temaki': (LucideIcons.utensils, 'alimentacao'),
+  'acougue': (LucideIcons.beef, 'alimentacao'),
+  'churrascaria': (LucideIcons.flame, 'alimentacao'),
+  'sorveteria': (LucideIcons.iceCreamCone, 'alimentacao'),
+  'doceria': (LucideIcons.cake, 'alimentacao'),
+  'chocolate': (LucideIcons.cake, 'alimentacao'),
+  'sobremesa': (LucideIcons.cake, 'alimentacao'),
+  'cervejaria': (LucideIcons.beer, 'lazer'),
+  'choperia': (LucideIcons.beer, 'lazer'),
+  'pub': (LucideIcons.beer, 'lazer'),
 
   // Transporte
   'gasolina': (LucideIcons.fuel, 'transporte'),
@@ -790,13 +885,23 @@ const _smartEntries = <String, (IconData, String?)>{
   'etanol': (LucideIcons.fuel, 'transporte'),
   'posto': (LucideIcons.fuel, 'transporte'),
   'estacionamento': (LucideIcons.circleParking, 'transporte'),
+  'estacionar': (LucideIcons.circleParking, 'transporte'),
+  'pedagio': (LucideIcons.car, 'transporte'),
+  'corrida': (LucideIcons.car, 'transporte'),
+  'taxi': (LucideIcons.car, 'transporte'),
+  'lava jato': (LucideIcons.droplets, 'transporte'),
+  'lavagem': (LucideIcons.droplets, 'transporte'),
   'onibus': (LucideIcons.bus, 'transporte'),
   'metro': (LucideIcons.trainFront, 'transporte'),
   'trem': (LucideIcons.trainFront, 'transporte'),
   'passagem': (LucideIcons.plane, 'viagem'),
+  'passagens': (LucideIcons.plane, 'viagem'),
   'voo': (LucideIcons.plane, 'viagem'),
   'viagem': (LucideIcons.luggage, 'viagem'),
+  'mala': (LucideIcons.luggage, 'viagem'),
   'hotel': (LucideIcons.bedDouble, 'viagem'),
+  'pousada': (LucideIcons.bedDouble, 'viagem'),
+  'hospedagem': (LucideIcons.bedDouble, 'viagem'),
   'mecanico': (LucideIcons.wrench, 'transporte'),
   'oficina': (LucideIcons.wrench, 'transporte'),
   'bicicleta': (LucideIcons.bike, 'transporte'),
@@ -804,6 +909,7 @@ const _smartEntries = <String, (IconData, String?)>{
   // Casa & contas
   'aluguel': (LucideIcons.keyRound, 'moradia'),
   'condominio': (LucideIcons.building2, 'moradia'),
+  'iptu': (LucideIcons.building2, 'moradia'),
   'luz': (LucideIcons.zap, 'contas'),
   'energia': (LucideIcons.zap, 'contas'),
   'agua': (LucideIcons.droplets, 'contas'),
@@ -813,8 +919,15 @@ const _smartEntries = <String, (IconData, String?)>{
   'celular': (LucideIcons.smartphone, 'tecnologia'),
   'telefone': (LucideIcons.smartphone, 'contas'),
   'recarga': (LucideIcons.smartphone, 'contas'),
+  'boleto': (LucideIcons.receipt, 'contas'),
+  'fatura': (LucideIcons.receipt, 'contas'),
+  'imposto': (LucideIcons.receipt, 'contas'),
   'limpeza': (LucideIcons.sparkles, 'moradia'),
   'faxina': (LucideIcons.sparkles, 'moradia'),
+  'diarista': (LucideIcons.sparkles, 'moradia'),
+  'eletricista': (LucideIcons.wrench, 'moradia'),
+  'encanador': (LucideIcons.wrench, 'moradia'),
+  'reforma': (LucideIcons.wrench, 'moradia'),
   'moveis': (LucideIcons.armchair, 'moradia'),
   'mesa': (LucideIcons.armchair, 'moradia'),
   'cadeira': (LucideIcons.armchair, 'moradia'),
@@ -827,13 +940,23 @@ const _smartEntries = <String, (IconData, String?)>{
   'mouse': (LucideIcons.mouse, 'tecnologia'),
   'fone': (LucideIcons.headphones, 'tecnologia'),
   'camera': (LucideIcons.camera, 'tecnologia'),
+  'carregador': (LucideIcons.zap, 'tecnologia'),
+  'nuvem': (LucideIcons.laptop, 'tecnologia'),
   'relogio': (LucideIcons.watch, 'moda'),
   'roupa': (LucideIcons.shirt, 'moda'),
+  'roupas': (LucideIcons.shirt, 'moda'),
   'camisa': (LucideIcons.shirt, 'moda'),
   'camiseta': (LucideIcons.shirt, 'moda'),
+  'calca': (LucideIcons.shirt, 'moda'),
+  'jaqueta': (LucideIcons.shirt, 'moda'),
+  'vestido': (LucideIcons.shirt, 'moda'),
+  'mochila': (LucideIcons.shoppingBag, 'compras'),
+  'bolsa': (LucideIcons.shoppingBag, 'moda'),
   'tenis': (LucideIcons.footprints, 'moda'),
   'sapato': (LucideIcons.footprints, 'moda'),
   'perfume': (LucideIcons.sparkles, 'moda'),
+  'maquiagem': (LucideIcons.sparkles, 'moda'),
+  'estetica': (LucideIcons.sparkles, 'moda'),
   'presente': (LucideIcons.gift, 'compras'),
   'flor': (LucideIcons.flower2, 'compras'),
   'flores': (LucideIcons.flower2, 'compras'),
@@ -844,44 +967,67 @@ const _smartEntries = <String, (IconData, String?)>{
   'personal': (LucideIcons.dumbbell, 'saude'),
   'farmacia': (LucideIcons.pill, 'saude'),
   'remedio': (LucideIcons.pill, 'saude'),
+  'vacina': (LucideIcons.pill, 'saude'),
   'medico': (LucideIcons.stethoscope, 'saude'),
   'consulta': (LucideIcons.stethoscope, 'saude'),
   'exame': (LucideIcons.stethoscope, 'saude'),
+  'hospital': (LucideIcons.heartPulse, 'saude'),
+  'clinica': (LucideIcons.stethoscope, 'saude'),
   'dentista': (LucideIcons.smile, 'saude'),
+  'odonto': (LucideIcons.smile, 'saude'),
   'terapia': (LucideIcons.brain, 'saude'),
   'psicologo': (LucideIcons.brain, 'saude'),
   'cabelo': (LucideIcons.scissors, 'moda'),
   'barbearia': (LucideIcons.scissors, 'moda'),
+  'barbeiro': (LucideIcons.scissors, 'moda'),
   'salao': (LucideIcons.scissors, 'moda'),
   'manicure': (LucideIcons.sparkles, 'moda'),
   'pet': (LucideIcons.pawPrint, 'pets'),
+  'petshop': (LucideIcons.pawPrint, 'pets'),
   'racao': (LucideIcons.pawPrint, 'pets'),
+  'banho': (LucideIcons.pawPrint, 'pets'),
+  'tosa': (LucideIcons.pawPrint, 'pets'),
   'veterinario': (LucideIcons.pawPrint, 'pets'),
   'cachorro': (LucideIcons.dog, 'pets'),
   'gato': (LucideIcons.cat, 'pets'),
 
   // Educação & lazer
   'livro': (LucideIcons.bookOpen, 'educacao'),
+  'papelaria': (LucideIcons.bookOpen, 'educacao'),
   'curso': (LucideIcons.graduationCap, 'educacao'),
   'faculdade': (LucideIcons.graduationCap, 'educacao'),
   'escola': (LucideIcons.graduationCap, 'educacao'),
+  'mensalidade': (LucideIcons.graduationCap, 'educacao'),
   'cinema': (LucideIcons.clapperboard, 'lazer'),
   'filme': (LucideIcons.clapperboard, 'lazer'),
+  'teatro': (LucideIcons.ticket, 'lazer'),
+  'ingresso': (LucideIcons.ticket, 'lazer'),
   'show': (LucideIcons.music, 'lazer'),
   'musica': (LucideIcons.music, 'lazer'),
   'festa': (LucideIcons.partyPopper, 'lazer'),
   'doacao': (LucideIcons.heartHandshake, 'outros'),
 };
 
-T? _matchWord<T>(String name, Map<String, T> table) {
+T? _matchWord<T>(String name, Map<String, T> table, {bool allowCompact = false}) {
   final n = foldText(name);
   T? best;
   var bestLen = 0;
   for (final e in table.entries) {
     if (e.key.length <= bestLen) continue;
+    final plural = e.key.length >= 4 && !e.key.endsWith('s') ? 's?' : '';
     if (RegExp(
-      '(^|[^a-z0-9])${RegExp.escape(e.key)}(\$|[^a-z0-9])',
+      '(^|[^a-z0-9])${RegExp.escape(e.key)}$plural(\$|[^a-z0-9])',
     ).hasMatch(n)) {
+      best = e.value;
+      bestLen = e.key.length;
+    }
+  }
+  if (best != null || !allowCompact) return best;
+  final compact = n.replaceAll(RegExp(r'[^a-z0-9]'), '');
+  for (final e in table.entries) {
+    if (e.key.length <= bestLen || e.key.length < 5) continue;
+    final keyCompact = e.key.replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (keyCompact.length >= 5 && compact.contains(keyCompact)) {
       best = e.value;
       bestLen = e.key.length;
     }
@@ -890,7 +1036,8 @@ T? _matchWord<T>(String name, Map<String, T> table) {
 }
 
 /// Especificação da marca citada em [name], ou null.
-BrandSpec? brandSpecFor(String name) => _matchWord(name, _brandSpecs);
+BrandSpec? brandSpecFor(String name) =>
+    _matchWord(name, _brandSpecs, allowCompact: true);
 
 /// Domínio da marca citada em [name], ou null.
 String? brandDomainFor(String name) => brandSpecFor(name)?.domain;

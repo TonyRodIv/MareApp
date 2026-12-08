@@ -406,17 +406,45 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
     final c = context.c;
     switch (_step) {
       case 0:
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: pad),
-          child: Column(
-            children: [
-              const Spacer(),
-              AmountDisplay(cents: _amount.value, size: 56),
-              const SizedBox(height: Space.base),
-              QuickAddChips(controller: _amount),
-              const Spacer(),
-              Keypad(controller: _amount),
-            ],
+        final s = context.store;
+        final f = s.f;
+        final freeAfter = f.freeBalance(f.current) - _amount.value;
+        return LayoutBuilder(
+          builder: (ctx, constraints) => SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: pad),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SizedBox(height: Space.sm),
+                    Column(
+                      children: [
+                        AmountDisplay(cents: _amount.value, size: 56),
+                        const SizedBox(height: Space.base),
+                        QuickAddChips(controller: _amount),
+                        if (_amount.value > 0 && f.salary > 0) ...[
+                          const SizedBox(height: Space.md),
+                          Tag(
+                            'Saldo livre após: ${fmtMoney(freeAfter, hidden: s.data.hideValues)}',
+                            bg: freeAfter >= 0
+                                ? c.positiveSoft
+                                : c.negativeSoft,
+                            fg: freeAfter >= 0 ? c.positive : c.negative,
+                          ),
+                        ],
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.md),
+                      child: Keypad(controller: _amount),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         );
       case 1:
@@ -424,79 +452,98 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
         final suggestions = recents.isNotEmpty
             ? recents.map((e) => e.key).take(6).toList()
             : const ['Mercado', 'Uber', 'iFood', 'Farmácia', 'Lazer'];
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: pad),
-          child: Column(
-            children: [
-              const Spacer(),
-              CupertinoTextField(
-                controller: _name,
-                focusNode: _nameFocus,
-                textAlign: TextAlign.center,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                onSubmitted: (_) => _canContinue ? _go(1) : null,
-                maxLength: 40,
-                placeholder: 'Mercado, uber…',
-                keyboardAppearance: c.brightness,
-                cursorColor: c.primary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Space.base,
-                  vertical: Space.base,
-                ),
-                style: T.pageTitle.copyWith(color: c.text),
-                placeholderStyle: T.pageTitle.copyWith(
-                  color: c.textTertiary,
-                ),
-                decoration: BoxDecoration(
-                  color: c.card,
-                  borderRadius: BorderRadius.circular(Space.radiusField),
-                ),
-              ),
-              const SizedBox(height: Space.base),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final s in suggestions)
-                    ChipButton(
-                      s,
-                      onTap: () {
-                        _name.text = s;
-                        _name.selection = TextSelection.collapsed(
-                          offset: _name.text.length,
-                        );
-                      },
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              AnimatedOpacity(
-                opacity: _name.text.trim().isEmpty ? 0 : 1,
-                duration: const Duration(milliseconds: 200),
-                child: BlurSwitcher(
-                  alignment: Alignment.center,
-                  child: Row(
-                    key: ValueKey(_category),
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        categoryById(_category).icon,
-                        size: 16,
-                        color: c.tone(categoryById(_category).color),
+        final previewCat = categoryById(_category);
+        return LayoutBuilder(
+          builder: (ctx, constraints) => SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: pad),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (_name.text.trim().isNotEmpty) ...[
+                      BrandLogo(
+                        name: _name.text.trim(),
+                        icon: previewCat.icon,
+                        color: previewCat.color,
+                        size: 56,
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Categoria sugerida: ${categoryById(_category).label}',
-                        style: T.small.copyWith(color: c.textSecondary),
-                      ),
+                      const SizedBox(height: Space.md),
                     ],
-                  ),
+                    CupertinoTextField(
+                      controller: _name,
+                      focusNode: _nameFocus,
+                      textAlign: TextAlign.center,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _canContinue ? _go(1) : null,
+                      maxLength: 40,
+                      placeholder: 'Mercado, uber…',
+                      keyboardAppearance: c.brightness,
+                      cursorColor: c.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.base,
+                        vertical: Space.base,
+                      ),
+                      style: T.pageTitle.copyWith(color: c.text),
+                      placeholderStyle: T.pageTitle.copyWith(
+                        color: c.textTertiary,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.card,
+                        borderRadius: BorderRadius.circular(Space.radiusField),
+                      ),
+                    ),
+                    const SizedBox(height: Space.base),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final s in suggestions)
+                          ChipButton(
+                            s,
+                            onTap: () {
+                              _name.text = s;
+                              _name.selection = TextSelection.collapsed(
+                                offset: _name.text.length,
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    AnimatedOpacity(
+                      opacity: _name.text.trim().isEmpty ? 0 : 1,
+                      duration: reduceMotion(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      child: BlurSwitcher(
+                        alignment: Alignment.center,
+                        child: Row(
+                          key: ValueKey(_category),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            DuotoneIcon(
+                              previewCat.icon,
+                              size: 16,
+                              color: c.tone(previewCat.color),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Categoria sugerida: ${previewCat.label}',
+                              style: T.small.copyWith(color: c.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(flex: 2),
-            ],
+            ),
           ),
         );
       case 2:
@@ -553,14 +600,14 @@ class _AddExpenseFlowState extends State<AddExpenseFlow> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
+                                DuotoneIcon(
                                   cat.icon,
                                   size: 56,
                                   color: Color.lerp(
                                     c.tone(cat.color),
                                     c.textTertiary,
                                     d,
-                                  ),
+                                  )!,
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
@@ -1161,9 +1208,9 @@ class _ExpenseFormState extends State<ExpenseForm> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          DuotoneIcon(
                             item.icon,
-                            size: 15,
+                            size: 16,
                             color: selected ? tone : c.textSecondary,
                           ),
                           const SizedBox(width: 6),
@@ -1521,7 +1568,7 @@ Future<String?> pickCategory(BuildContext context, String current) {
                               ),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(cat.icon, size: 16, color: tone),
+                            child: DuotoneIcon(cat.icon, size: 18, color: tone),
                           ),
                           const SizedBox(width: 10),
                           Expanded(

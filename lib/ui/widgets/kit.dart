@@ -950,17 +950,45 @@ class DuotoneIcon extends StatelessWidget {
     LucideIcons.music.codePoint: 'music',
     LucideIcons.partyPopper.codePoint: 'party-popper',
     LucideIcons.heartHandshake.codePoint: 'heart-handshake',
+    LucideIcons.bus.codePoint: 'bus',
+    LucideIcons.trainFront.codePoint: 'train-front',
+    LucideIcons.luggage.codePoint: 'luggage',
+    LucideIcons.bedDouble.codePoint: 'bed-double',
+    LucideIcons.bike.codePoint: 'bike',
+    LucideIcons.building2.codePoint: 'building-2',
+    LucideIcons.droplets.codePoint: 'droplets',
+    LucideIcons.sandwich.codePoint: 'sandwich',
+    LucideIcons.candy.codePoint: 'cake',
+    LucideIcons.iceCreamCone.codePoint: 'cake',
+    LucideIcons.iceCreamBowl.codePoint: 'cake',
+    LucideIcons.dog.codePoint: 'paw-print',
+    LucideIcons.cat.codePoint: 'paw-print',
   };
 
   @override
   Widget build(BuildContext context) {
     final slug = _slugByCodePoint[icon.codePoint];
-    if (slug == null) return Icon(icon, size: size, color: color);
-    return SvgPicture.asset(
-      'assets/icons/duotone/$slug.svg',
+    // Nunca usar 100% opaco (especialmente preto); mantém duas camadas suaves.
+    final alpha = color.computeLuminance() < 0.12 ? 0.78 : 0.86;
+    if (slug == null) {
+      return Icon(icon, size: size, color: color.withValues(alpha: alpha));
+    }
+    return SizedBox(
       width: size,
       height: size,
-      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      child: Center(
+        child: Opacity(
+          opacity: alpha,
+          child: SvgPicture.asset(
+            'assets/icons/duotone/$slug.svg',
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
+            alignment: Alignment.center,
+            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          ),
+        ),
+      ),
     );
   }
 }

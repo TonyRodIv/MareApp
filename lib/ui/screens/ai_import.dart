@@ -806,8 +806,9 @@ Formato esperado:
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: Row(
                                         children: [
-                                          Icon(
-                                            e.category.icon,
+                                          DuotoneIcon(
+                                            smartIconFor(e.name) ??
+                                                e.category.icon,
                                             size: 16,
                                             color: c.tone(e.category.color),
                                           ),

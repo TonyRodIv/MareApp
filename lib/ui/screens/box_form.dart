@@ -304,128 +304,163 @@ class _BoxFormState extends State<BoxForm> {
 
     switch (_step) {
       case 0:
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: pad),
-          child: Column(
-            children: [
-              const SizedBox(height: Space.base),
-              Segmented<PlanMode>(
-                value: _mode,
-                options: const {
-                  PlanMode.fixed: 'Valor fixo',
-                  PlanMode.percent: '% do salário',
-                },
-                onChanged: (m) => setState(() => _mode = m),
-              ),
-              const Spacer(),
-              if (_mode == PlanMode.fixed) ...[
-                AmountDisplay(cents: _fixed.value, size: 56),
-                const SizedBox(height: Space.base),
-                QuickAddChips(controller: _fixed),
-              ] else ...[
-                Text(
-                  '${_percent.toStringAsFixed(_percent % 1 == 0 ? 0 : 1)}%',
-                  style: T.displayLg.copyWith(color: c.primary),
-                ),
-                const SizedBox(height: Space.xs),
-                Text(
-                  salary > 0
-                      ? '= ${fmtMoney(perCycle)} do salário atual'
-                      : 'Informe o salário no perfil para calcular',
-                  style: T.label.copyWith(color: c.textSecondary),
-                ),
-                const SizedBox(height: Space.lg),
-                CupertinoSlider(
-                  value: _percent,
-                  min: 1,
-                  max: 100,
-                  divisions: 99,
-                  activeColor: c.primary,
-                  thumbColor: c.isDark ? c.onPrimary : Palette.neutral0,
-                  onChanged: (v) {
-                    if (v.round() != _percent.round()) {
-                      HapticFeedback.selectionClick();
-                    }
-                    setState(() => _percent = v.roundToDouble());
-                  },
-                ),
-              ],
-              if (over) ...[
-                const SizedBox(height: Space.md),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+        return LayoutBuilder(
+          builder: (ctx, constraints) => SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: pad),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Icon(
-                      LucideIcons.triangleAlert,
-                      size: 16,
-                      color: c.accentWarm,
+                    Column(
+                      children: [
+                        const SizedBox(height: Space.base),
+                        Segmented<PlanMode>(
+                          value: _mode,
+                          options: const {
+                            PlanMode.fixed: 'Valor fixo',
+                            PlanMode.percent: '% do salário',
+                          },
+                          onChanged: (m) => setState(() => _mode = m),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: Space.sm),
-                    Flexible(
-                      child: Text(
-                        'Passa do saldo livre deste ciclo (${fmtMoney(free)}).',
-                        style: T.small.copyWith(color: c.accentWarm),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Space.md),
+                      child: Column(
+                        children: [
+                          if (_mode == PlanMode.fixed) ...[
+                            AmountDisplay(cents: _fixed.value, size: 56),
+                            const SizedBox(height: Space.base),
+                            QuickAddChips(controller: _fixed),
+                          ] else ...[
+                            Text(
+                              '${_percent.toStringAsFixed(_percent % 1 == 0 ? 0 : 1)}%',
+                              style: T.displayLg.copyWith(color: c.primary),
+                            ),
+                            const SizedBox(height: Space.xs),
+                            Text(
+                              salary > 0
+                                  ? '= ${fmtMoney(perCycle)} do salário atual'
+                                  : 'Informe o salário no perfil para calcular',
+                              style: T.label.copyWith(color: c.textSecondary),
+                            ),
+                            const SizedBox(height: Space.lg),
+                            CupertinoSlider(
+                              value: _percent,
+                              min: 1,
+                              max: 100,
+                              divisions: 99,
+                              activeColor: c.primary,
+                              thumbColor:
+                                  c.isDark ? c.onPrimary : Palette.neutral0,
+                              onChanged: (v) {
+                                if (v.round() != _percent.round()) {
+                                  HapticFeedback.selectionClick();
+                                }
+                                setState(() => _percent = v.roundToDouble());
+                              },
+                            ),
+                          ],
+                          if (over) ...[
+                            const SizedBox(height: Space.md),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  LucideIcons.triangleAlert,
+                                  size: 16,
+                                  color: c.accentWarm,
+                                ),
+                                const SizedBox(width: Space.sm),
+                                Flexible(
+                                  child: Text(
+                                    'Passa do saldo livre deste ciclo (${fmtMoney(free)}).',
+                                    style: T.small.copyWith(color: c.accentWarm),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
                       ),
                     ),
+                    if (_mode == PlanMode.fixed)
+                      Keypad(controller: _fixed)
+                    else
+                      const SizedBox(height: Space.sm),
                   ],
                 ),
-              ],
-              const Spacer(),
-              if (_mode == PlanMode.fixed) Keypad(controller: _fixed),
-            ],
+              ),
+            ),
           ),
         );
 
       case 1:
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: pad),
-          child: Column(
-            children: [
-              const Spacer(),
-              CupertinoTextField(
-                controller: _name,
-                focusNode: _nameFocus,
-                textAlign: TextAlign.center,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                onSubmitted: (_) => _canContinue ? _go(1) : null,
-                maxLength: 30,
-                placeholder: 'Viagem, reserva…',
-                keyboardAppearance: c.brightness,
-                cursorColor: c.primary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Space.base,
-                  vertical: Space.base,
-                ),
-                style: T.pageTitle.copyWith(color: c.text),
-                placeholderStyle: T.pageTitle.copyWith(
-                  color: c.textTertiary,
-                ),
-                decoration: BoxDecoration(
-                  color: c.card,
-                  borderRadius: BorderRadius.circular(Space.radiusField),
-                ),
-              ),
-              const SizedBox(height: Space.base),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: Space.sm,
-                runSpacing: Space.sm,
-                children: [
-                  for (final s in _suggestions)
-                    ChipButton(
-                      s,
-                      onTap: () {
-                        _name.text = s;
-                        _name.selection = TextSelection.collapsed(
-                          offset: _name.text.length,
-                        );
-                      },
+        return LayoutBuilder(
+          builder: (ctx, constraints) => SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: pad),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconBadge(
+                      boxIcons[_icon] ?? LucideIcons.piggyBank,
+                      Color(_color),
+                      size: 64,
                     ),
-                ],
+                    const SizedBox(height: Space.lg),
+                    CupertinoTextField(
+                      controller: _name,
+                      focusNode: _nameFocus,
+                      textAlign: TextAlign.center,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _canContinue ? _go(1) : null,
+                      maxLength: 30,
+                      placeholder: 'Viagem, reserva…',
+                      keyboardAppearance: c.brightness,
+                      cursorColor: c.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.base,
+                        vertical: Space.base,
+                      ),
+                      style: T.pageTitle.copyWith(color: c.text),
+                      placeholderStyle: T.pageTitle.copyWith(
+                        color: c.textTertiary,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.card,
+                        borderRadius: BorderRadius.circular(Space.radiusField),
+                      ),
+                    ),
+                    const SizedBox(height: Space.base),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: Space.sm,
+                      runSpacing: Space.sm,
+                      children: [
+                        for (final s in _suggestions)
+                          ChipButton(
+                            s,
+                            onTap: () {
+                              _name.text = s;
+                              _name.selection = TextSelection.collapsed(
+                                offset: _name.text.length,
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(flex: 2),
-            ],
+            ),
           ),
         );
 
@@ -554,25 +589,41 @@ class _BoxFormState extends State<BoxForm> {
         final cycles = perCycle > 0 && _goal.value > 0
             ? (_goal.value / perCycle).ceil()
             : null;
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: pad),
-          child: Column(
-            children: [
-              const SizedBox(height: Space.xs),
-              Text(
-                cycles != null
-                    ? 'Você alcança essa meta em ~$cycles ${cycles == 1 ? 'ciclo' : 'ciclos'}.'
-                    : 'Opcional. Deixe zerado se não quiser definir meta.',
-                textAlign: TextAlign.center,
-                style: T.label.copyWith(color: c.textSecondary),
+        return LayoutBuilder(
+          builder: (ctx, constraints) => SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: pad),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.xs),
+                      child: Text(
+                        cycles != null
+                            ? 'Você alcança essa meta em ~$cycles ${cycles == 1 ? 'ciclo' : 'ciclos'}.'
+                            : 'Opcional. Deixe zerado se não quiser definir meta.',
+                        textAlign: TextAlign.center,
+                        style: T.label.copyWith(color: c.textSecondary),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Space.md),
+                      child: Column(
+                        children: [
+                          AmountDisplay(cents: _goal.value, size: 56),
+                          const SizedBox(height: Space.base),
+                          QuickAddChips(controller: _goal),
+                        ],
+                      ),
+                    ),
+                    Keypad(controller: _goal),
+                  ],
+                ),
               ),
-              const Spacer(),
-              AmountDisplay(cents: _goal.value, size: 56),
-              const SizedBox(height: Space.base),
-              QuickAddChips(controller: _goal),
-              const Spacer(),
-              Keypad(controller: _goal),
-            ],
+            ),
           ),
         );
     }
