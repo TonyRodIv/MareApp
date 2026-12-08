@@ -222,9 +222,170 @@ object BankSuggestionStore {
         notifyChanged(context)
     }
 
-    private fun cancelSystemNotification(context: Context, id: String) {
+    fun cancelSystemNotification(context: Context, id: String) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         nm?.cancel(id.hashCode())
+    }
+
+    fun postSuggestionNotification(
+        context: Context,
+        id: String,
+        parsed: ParsedBankExpense,
+    ) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        val liveMode = isLiveEnabled(context)
+        val channelId = if (liveMode) LIVE_CHANNEL_ID else CHANNEL_ID
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                if (liveMode) "Gastos ao vivo (Now Bar)" else "Sugestões de gastos",
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                description = if (liveMode) {
+                    "Exibe gastos recém-detectados como atividade em andamento / Now Bar"
+                } else {
+                    "Sugestão rápida ao detectar compras em notificações de bancos"
+                }
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            nm.createNotificationChannel(channel)
+        }
+
+        val notifId = id.hashCode()
+        val fmt = NumberFormat.getCurrencyInstance(Locale("pt", "BR"))
+        val money = fmt.format(parsed.cents / 100.0)
+        val cardTag = if (parsed.cardLast4.isNotEmpty()) " ••${parsed.cardLast4}" else ""
+        val methodTag = if (parsed.paymentMethod.isNotEmpty()) " · ${parsed.paymentMethod}" else ""
+
+        val titleText = if (!parsed.nameDetected) {
+            "Compra detectada · ${parsed.bankName}$cardTag"
+        } else {
+            "${parsed.name} · $money"
+        }
+
+        val bodyText = when {
+            parsed.installments > 1 -> {
+                val per = fmt.format((parsed.cents.toDouble() / parsed.installments) / 100.0)
+                "${parsed.bankName}$cardTag · ${parsed.installments}x de $per ($money)"
+            }
+            !parsed.nameDetected -> {
+                "$money$methodTag · Toque para dar nome ou salvar como Compra"
+            }
+            else -> {
+                "${parsed.bankName}$cardTag$methodTag · Toque para revisar ou parcelar"
+            }
+        }
+
+        val saveIntent = Intent(context, MareNotificationActionReceiver::class.java).apply {
+            action = ACTION_SAVE
+            putExtra(EXTRA_ID, id)
+            putExtra(EXTRA_NOTIF_ID, notifId)
+        }
+        val savePi = PendingIntent.getBroadcast(
+            context,
+            notifId * 3 + 1,
+            saveIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        val ignoreIntent = Intent(context, MareNotificationActionReceiver::class.java).apply {
+            action = ACTION_IGNORE
+            putExtra(EXTRA_ID, id)
+            putExtra(EXTRA_NOTIF_ID, notifId)
+        }
+        val ignorePi = PendingIntent.getBroadcast(
+            context,
+            notifId * 3 + 2,
+            ignoreIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        val openIntent = Intent(context, MainActivity::class.java).apply {
+            action = ACTION_OPEN_SUGGESTIONS
+            putExtra(EXTRA_ID, id)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val openPi = PendingIntent.getActivity(
+            context,
+            notifId * 3 + 3,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(context, channelId)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(context)
+        }
+
+        builder
+            .setSmallIcon(R.drawable.ic_stat_wallet)
+            .setContentTitle(titleText)
+            .setContentText(bodyText)
+            .setStyle(Notification.BigTextStyle().bigText(bodyText))
+            .setContentIntent(openPi)
+            .setDeleteIntent(ignorePi)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
+            .addAction(Notification.Action.Builder(null, "Salvar", savePi).build())
+            .addAction(
+                Notification.Action.Builder(
+                    null,
+                    if (!parsed.nameDetected) "Dar nome" else "Editar",
+                    openPi,
+                ).build()
+            )
+            .addAction(Notification.Action.Builder(null, "Ignorar", ignorePi).build())
+
+        if (liveMode) {
+            // Android 16 Live Updates / Samsung One UI Now Bar (Promoted Ongoing Notification)
+            val compactMoney = money.replace("\u00A0", "").replace(" ", "")
+            val shortChip = if (compactMoney.length <= 8) {
+                compactMoney
+            } else {
+                "R$${(parsed.cents / 100.0).roundToInt()}"
+            }
+            builder
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setGroupSummary(false)
+                .setColorized(false)
+                .setCategory(Notification.CATEGORY_STATUS)
+                .addExtras(
+                    Bundle().apply {
+                        putBoolean("android.requestPromotedOngoing", true)
+                        putString("android.shortCriticalText", shortChip)
+                    }
+                )
+            if (Build.VERSION.SDK_INT >= 36) {
+                try {
+                    val req = Notification.Builder::class.java.getMethod(
+                        "setRequestPromotedOngoing",
+                        Boolean::class.javaPrimitiveType,
+                    )
+                    req.invoke(builder, true)
+                } catch (_: Exception) {
+                }
+                try {
+                    val m = Notification.Builder::class.java.getMethod(
+                        "setShortCriticalText",
+                        CharSequence::class.java,
+                    )
+                    m.invoke(builder, shortChip)
+                } catch (_: Exception) {
+                }
+            }
+        } else {
+            builder.setAutoCancel(true)
+        }
+
+        try {
+            nm.notify(notifId, builder.build())
+        } catch (_: SecurityException) {
+        }
     }
 
     fun consumeApproved(context: Context): List<Map<String, Any>> {
@@ -311,164 +472,7 @@ class MareNotificationListener : NotificationListenerService() {
 
         val parsed = BankNotificationParser.parse(pkg, title, text) ?: return
         val stored = BankSuggestionStore.addPending(this, parsed)
-        showSuggestionNotification(stored.id, stored.expense)
-    }
-
-    private fun showSuggestionNotification(id: String, parsed: ParsedBankExpense) {
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        val liveMode = BankSuggestionStore.isLiveEnabled(this)
-        val channelId = if (liveMode) BankSuggestionStore.LIVE_CHANNEL_ID else BankSuggestionStore.CHANNEL_ID
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId,
-                if (liveMode) "Gastos ao vivo (Now Bar)" else "Sugestões de gastos",
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply {
-                description = if (liveMode) {
-                    "Exibe gastos recém-detectados como atividade em andamento / Now Bar"
-                } else {
-                    "Sugestão rápida ao detectar compras em notificações de bancos"
-                }
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            }
-            nm.createNotificationChannel(channel)
-        }
-
-        val notifId = id.hashCode()
-        val fmt = NumberFormat.getCurrencyInstance(Locale("pt", "BR"))
-        val money = fmt.format(parsed.cents / 100.0)
-        val cardTag = if (parsed.cardLast4.isNotEmpty()) " ••${parsed.cardLast4}" else ""
-        val methodTag = if (parsed.paymentMethod.isNotEmpty()) " · ${parsed.paymentMethod}" else ""
-
-        val titleText = if (!parsed.nameDetected) {
-            "Compra detectada · ${parsed.bankName}$cardTag"
-        } else {
-            "${parsed.name} · $money"
-        }
-
-        val bodyText = when {
-            parsed.installments > 1 -> {
-                val per = fmt.format((parsed.cents.toDouble() / parsed.installments) / 100.0)
-                "${parsed.bankName}$cardTag · ${parsed.installments}x de $per ($money)"
-            }
-            !parsed.nameDetected -> {
-                "$money$methodTag · Toque para dar nome ou salvar como Compra"
-            }
-            else -> {
-                "${parsed.bankName}$cardTag$methodTag · Toque para revisar ou parcelar"
-            }
-        }
-
-        val saveIntent = Intent(this, MareNotificationActionReceiver::class.java).apply {
-            action = BankSuggestionStore.ACTION_SAVE
-            putExtra(BankSuggestionStore.EXTRA_ID, id)
-            putExtra(BankSuggestionStore.EXTRA_NOTIF_ID, notifId)
-        }
-        val savePi = PendingIntent.getBroadcast(
-            this,
-            notifId * 3 + 1,
-            saveIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
-        val ignoreIntent = Intent(this, MareNotificationActionReceiver::class.java).apply {
-            action = BankSuggestionStore.ACTION_IGNORE
-            putExtra(BankSuggestionStore.EXTRA_ID, id)
-            putExtra(BankSuggestionStore.EXTRA_NOTIF_ID, notifId)
-        }
-        val ignorePi = PendingIntent.getBroadcast(
-            this,
-            notifId * 3 + 2,
-            ignoreIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
-        val openIntent = Intent(this, MainActivity::class.java).apply {
-            action = BankSuggestionStore.ACTION_OPEN_SUGGESTIONS
-            putExtra(BankSuggestionStore.EXTRA_ID, id)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        val openPi = PendingIntent.getActivity(
-            this,
-            notifId * 3 + 3,
-            openIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, channelId)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(this)
-        }
-
-        builder
-            .setSmallIcon(R.drawable.ic_stat_wallet)
-            .setContentTitle(titleText)
-            .setContentText(bodyText)
-            .setStyle(Notification.BigTextStyle().bigText(bodyText))
-            .setContentIntent(openPi)
-            .setDeleteIntent(ignorePi)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setWhen(System.currentTimeMillis())
-            .setShowWhen(true)
-            .addAction(Notification.Action.Builder(null, "Salvar", savePi).build())
-            .addAction(
-                Notification.Action.Builder(
-                    null,
-                    if (!parsed.nameDetected) "Dar nome" else "Editar",
-                    openPi,
-                ).build()
-            )
-            .addAction(Notification.Action.Builder(null, "Ignorar", ignorePi).build())
-
-        if (liveMode) {
-            // Android 16 Live Updates / Samsung One UI Now Bar (Promoted Ongoing Notification)
-            val compactMoney = money.replace("\u00A0", "").replace(" ", "")
-            val shortChip = if (compactMoney.length <= 8) {
-                compactMoney
-            } else {
-                "R$${(parsed.cents / 100.0).roundToInt()}"
-            }
-            builder
-                .setOngoing(true)
-                .setAutoCancel(false)
-                .setGroupSummary(false)
-                .setColorized(false)
-                .setCategory(Notification.CATEGORY_STATUS)
-                .addExtras(
-                    Bundle().apply {
-                        putBoolean("android.requestPromotedOngoing", true)
-                        putString("android.shortCriticalText", shortChip)
-                    }
-                )
-            if (Build.VERSION.SDK_INT >= 36) {
-                try {
-                    val req = Notification.Builder::class.java.getMethod(
-                        "setRequestPromotedOngoing",
-                        Boolean::class.javaPrimitiveType,
-                    )
-                    req.invoke(builder, true)
-                } catch (_: Exception) {
-                }
-                try {
-                    val m = Notification.Builder::class.java.getMethod(
-                        "setShortCriticalText",
-                        CharSequence::class.java,
-                    )
-                    m.invoke(builder, shortChip)
-                } catch (_: Exception) {
-                }
-            }
-        } else {
-            builder.setAutoCancel(true)
-        }
-
-        try {
-            nm.notify(notifId, builder.build())
-        } catch (_: SecurityException) {
-        }
+        BankSuggestionStore.postSuggestionNotification(this, stored.id, stored.expense)
     }
 }
 

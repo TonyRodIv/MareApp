@@ -277,6 +277,15 @@ class BankNotifications {
     } catch (_) {}
   }
 
+  static Future<bool> sendTestSuggestion() async {
+    if (!isAndroidNative) return false;
+    try {
+      return await _ch.invokeMethod<bool>('testSuggestionNotification') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<bool> hasAccess() async {
     if (!isAndroidNative) return false;
     try {

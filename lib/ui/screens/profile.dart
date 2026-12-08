@@ -675,6 +675,25 @@ class SettingsScreen extends StatelessWidget {
                   title: 'Permissão de Now Bar no sistema',
                   onTap: BankNotifications.openPromotedSettings,
                 ),
+              _Row(
+                icon: LucideIcons.bellRing,
+                title: 'Testar notificação de gasto',
+                value: d.expLiveNotifications ? 'Now Bar' : 'Padrão',
+                onTap: () async {
+                  if (!await BankNotifications.hasPostPermission()) {
+                    await BankNotifications.requestPostPermission();
+                  }
+                  final sent = await BankNotifications.sendTestSuggestion();
+                  if (!context.mounted) return;
+                  toast(
+                    context,
+                    sent
+                        ? 'Notificação de teste enviada'
+                        : 'Não foi possível enviar o teste',
+                    icon: sent ? LucideIcons.check : LucideIcons.triangleAlert,
+                  );
+                },
+              ),
             ],
           ],
         ),

@@ -249,6 +249,22 @@ class MainActivity : FlutterActivity() {
                         pendingLaunchAction = null
                         result.success(act)
                     }
+                    "testSuggestionNotification" -> {
+                        val sample = ParsedBankExpense(
+                            name = "Café da Esquina",
+                            nameDetected = true,
+                            cents = 1850,
+                            installments = 1,
+                            cardLast4 = "4242",
+                            paymentMethod = "Crédito",
+                            bankName = "Nubank",
+                            packageName = "com.nu.production",
+                            rawText = "Compra aprovada no valor de R\$ 18,50 em Café da Esquina no cartão final 4242",
+                        )
+                        val stored = BankSuggestionStore.addPending(this, sample)
+                        BankSuggestionStore.postSuggestionNotification(this, stored.id, stored.expense)
+                        result.success(true)
+                    }
                     else -> result.notImplemented()
                 }
             }
