@@ -344,10 +344,6 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                   sliver: SliverList.list(
                     children: [
                       LargeTitle('Gastos detectados', style: T.pageTitle),
-                      Text(
-                        'Toque em um item para revisar, dar nome ou parcelar antes de salvar.',
-                        style: T.small.copyWith(color: c.textSecondary),
-                      ),
                       if (_loading)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: Space.xl),
@@ -364,42 +360,58 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                           ),
                         )
                       else ...[
-                        const SizedBox(height: Space.lg),
-                        // Primeira seção diretamente na tela (sem card), alinhada à Carteira/Extrato.
+                        const SizedBox(height: Space.md),
+                        // Primeira seção diretamente na tela (sem card)
                         Text(
-                          '${visible.length} ${visible.length == 1 ? 'gasto aguardando revisão' : 'gastos aguardando revisão'}',
+                          '${visible.length} ${visible.length == 1 ? 'pendente' : 'pendentes'}',
                           style: T.label.copyWith(color: c.textSecondary),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         MoneyText(
                           totalCents,
                           hidden: hidden,
                           style: T.hero.copyWith(fontSize: 40),
                         ),
-                        const SizedBox(height: Space.base),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: PillButton(
-                                'Salvar todos',
-                                icon: LucideIcons.checkCheck,
-                                height: 48,
-                                background: okBg,
-                                foreground: okFg,
-                                onTap: _saveAll,
+                        if (totalCents > 0) ...[
+                          const SizedBox(height: Space.md),
+                          // Barra visual proporcional dos itens pendentes por categoria
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: SizedBox(
+                              height: 8,
+                              child: Row(
+                                children: [
+                                  for (var i = 0; i < visible.length; i++)
+                                    if (visible[i].cents > 0)
+                                      Expanded(
+                                        flex: visible[i].cents,
+                                        child: Container(
+                                          margin: EdgeInsets.only(
+                                            left: i == 0 ? 0 : 2,
+                                          ),
+                                          color: c.tone(
+                                            categoryById(
+                                              BankNotifications.suggestCategoryId(
+                                                s,
+                                                visible[i].name,
+                                              ),
+                                            ).color,
+                                          ),
+                                        ),
+                                      ),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: Space.sm),
-                            PillButton(
-                              'Limpar',
-                              icon: LucideIcons.trash2,
-                              expand: false,
-                              height: 48,
-                              background: clearBg,
-                              foreground: clearFg,
-                              onTap: _confirmClearAll,
-                            ),
-                          ],
+                          ),
+                        ],
+                        const SizedBox(height: Space.base),
+                        PillButton(
+                          'Salvar todos',
+                          icon: LucideIcons.checkCheck,
+                          height: 48,
+                          background: okBg,
+                          foreground: okFg,
+                          onTap: _saveAll,
                         ),
                         if (banks.length > 1) ...[
                           const SizedBox(height: Space.md),
@@ -428,7 +440,7 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                         ],
                         const SizedBox(height: Space.sm),
                         SectionHeader(
-                          activeBank == null ? 'Pendentes' : 'Pendentes · $activeBank',
+                          activeBank == null ? 'Pendentes' : activeBank,
                         ),
                         ListGroup(
                           children: [
@@ -441,8 +453,9 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                                 final logoQuery = item.needsName
                                     ? item.bankName
                                     : item.name;
-                                final sub =
-                                    '${item.sourceSubtitle} · ${timeFmt.format(item.timestamp)}';
+                                final sub = item.cardLast4.isNotEmpty
+                                    ? '${item.bankName} ••${item.cardLast4}'
+                                    : item.sourceSubtitle;
                                 return Reveal(
                                   index: i,
                                   dy: 4,
@@ -474,7 +487,7 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                                             ),
                                             if (item.installments > 1)
                                               Text(
-                                                '${item.installments}x · ${fmtMoney(item.cents, hidden: hidden)}',
+                                                '${item.installments}x',
                                                 style: T.tiny.copyWith(
                                                   color: c.textSecondary,
                                                 ),
@@ -484,7 +497,7 @@ class _BankSuggestionsScreenState extends State<BankSuggestionsScreen> {
                                         const SizedBox(width: Space.sm),
                                         RoundIconButton(
                                           LucideIcons.check,
-                                          size: 34,
+                                          size: 36,
                                           bg: okBg,
                                           fg: okFg,
                                           label: 'Salvar ${item.name}',

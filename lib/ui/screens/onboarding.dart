@@ -490,6 +490,17 @@ class _OnboardingState extends State<Onboarding> {
           subtitle: 'Seu nome aparece na carteira e nos resumos do ciclo.',
           child: Column(
             children: [
+              SpringBuilder(
+                key: ValueKey(_name.text.trim().isEmpty),
+                value: 1,
+                from: 0.9,
+                spring: Springs.snappy,
+                builder: (_, t, _) => Transform.scale(
+                  scale: t,
+                  child: Avatar(name: _name.text, size: 68),
+                ),
+              ),
+              const SizedBox(height: Space.lg),
               CupertinoTextField(
                 controller: _name,
                 focusNode: _nameFocus,
@@ -592,12 +603,29 @@ class _OnboardingState extends State<Onboarding> {
                   ),
                 ),
               ),
-              const SizedBox(height: Space.base),
-              Text(
-                _avatarPath == null
-                    ? 'Toque no círculo para escolher'
-                    : 'Toque para trocar',
-                style: T.small.copyWith(color: c.textSecondary),
+              const SizedBox(height: Space.lg),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: Space.sm,
+                runSpacing: Space.sm,
+                children: [
+                  ChipButton(
+                    'Galeria',
+                    icon: LucideIcons.image,
+                    onTap: () => _pickPhoto(ImageSource.gallery),
+                  ),
+                  ChipButton(
+                    'Câmera',
+                    icon: LucideIcons.camera,
+                    onTap: () => _pickPhoto(ImageSource.camera),
+                  ),
+                  if (_avatarPath != null)
+                    ChipButton(
+                      'Remover',
+                      icon: LucideIcons.trash2,
+                      onTap: () => setState(() => _avatarPath = null),
+                    ),
+                ],
               ),
             ],
           ),
@@ -607,19 +635,20 @@ class _OnboardingState extends State<Onboarding> {
         final s = context.store;
         final currentSeed =
             s.data.accentColor ?? accentThemes.first.primary.toARGB32();
+        final gridScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35);
         return _question(
           context,
           'Qual tema combina com você?',
-          subtitle: 'Cada cor tem seu próprio gradiente atmosférico.',
+          subtitle: 'Define as cores de destaque e gráficos do app.',
           child: GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: accentThemes.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              mainAxisExtent: 86,
+              mainAxisExtent: 86 * gridScale,
             ),
             itemBuilder: (_, i) {
               final themeSpec = accentThemes[i];
@@ -631,7 +660,9 @@ class _OnboardingState extends State<Onboarding> {
                 semanticLabel: 'Cor ${themeSpec.name}',
                 onTap: () => s.setAccentColor(col.toARGB32()),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
+                  duration: reduceMotion(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 180),
                   padding: const EdgeInsets.symmetric(
                     horizontal: Space.sm,
                     vertical: Space.sm,
@@ -650,11 +681,7 @@ class _OnboardingState extends State<Onboarding> {
                         height: 34,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [col, themeSpec.secondaryGlow],
-                          ),
+                          color: col,
                         ),
                         child: selected
                             ? Center(
@@ -684,90 +711,136 @@ class _OnboardingState extends State<Onboarding> {
         );
 
       case 4:
-        return Column(
-          children: [
-            const SizedBox(height: Space.md),
-            Reveal(
-              index: 0,
-              child: Text(
-                'Quanto entra por mês?',
-                textAlign: TextAlign.center,
-                style: T.pageTitle.copyWith(color: c.text),
-              ),
-            ),
-            const SizedBox(height: Space.sm),
-            Reveal(
-              index: 1,
-              child: Text(
-                'Salário líquido, já com descontos.',
-                textAlign: TextAlign.center,
-                style: T.label.copyWith(color: c.textSecondary),
-              ),
-            ),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                RoundIconButton(
-                  LucideIcons.minus,
-                  size: 44,
-                  bg: c.cardAlt,
-                  fg: c.text,
-                  label: 'Diminuir 100 reais',
-                  onTap: _salary.value >= 10000
-                      ? () => _salary.value -= 10000
-                      : null,
-                ),
-                const SizedBox(width: Space.base),
-                Flexible(
-                  child: AmountDisplay(
-                    cents: _salary.value,
-                    size: 44,
-                    color: c.primary,
+        return LayoutBuilder(
+          builder: (ctx, constraints) => SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    children: [
+                      const SizedBox(height: Space.md),
+                      Reveal(
+                        index: 0,
+                        child: Text(
+                          'Quanto entra por mês?',
+                          textAlign: TextAlign.center,
+                          style: T.pageTitle.copyWith(color: c.text),
+                        ),
+                      ),
+                      const SizedBox(height: Space.sm),
+                      Reveal(
+                        index: 1,
+                        child: Text(
+                          'Salário líquido, já com descontos.',
+                          textAlign: TextAlign.center,
+                          style: T.label.copyWith(color: c.textSecondary),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: Space.base),
-                RoundIconButton(
-                  LucideIcons.plus,
-                  size: 44,
-                  bg: c.cardAlt,
-                  fg: c.text,
-                  label: 'Aumentar 100 reais',
-                  onTap: () => _salary.add(10000),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.base),
-            QuickAddChips(
-              controller: _salary,
-              amounts: const [100, 250, 500, 1000],
-            ),
-            if (_salary.value > 0) ...[
-              const SizedBox(height: Space.md),
-              BlurSwitcher(
-                alignment: Alignment.center,
-                child: Text(
-                  'Ritmo sugerido: ~${((_salary.value / 30) / 100).toStringAsFixed(0)} reais/dia no ciclo',
-                  key: ValueKey(_salary.value ~/ 3000),
-                  style: T.smallStrong.copyWith(color: c.positive),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Space.md),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            RoundIconButton(
+                              LucideIcons.minus,
+                              size: 44,
+                              bg: c.cardAlt,
+                              fg: c.text,
+                              label: 'Diminuir 100 reais',
+                              onTap: _salary.value >= 10000
+                                  ? () => _salary.value -= 10000
+                                  : null,
+                            ),
+                            const SizedBox(width: Space.base),
+                            Flexible(
+                              child: AmountDisplay(
+                                cents: _salary.value,
+                                size: 44,
+                                color: c.primary,
+                              ),
+                            ),
+                            const SizedBox(width: Space.base),
+                            RoundIconButton(
+                              LucideIcons.plus,
+                              size: 44,
+                              bg: c.cardAlt,
+                              fg: c.text,
+                              label: 'Aumentar 100 reais',
+                              onTap: () => _salary.add(10000),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: Space.base),
+                        QuickAddChips(
+                          controller: _salary,
+                          amounts: const [100, 250, 500, 1000],
+                        ),
+                        if (_salary.value > 0) ...[
+                          const SizedBox(height: Space.md),
+                          Tag(
+                            '~${((_salary.value / 30) / 100).toStringAsFixed(0)} reais/dia no ciclo',
+                            bg: c.positiveSoft,
+                            fg: c.positive,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Column(
+                    children: [
+                      Keypad(controller: _salary),
+                      const SizedBox(height: Space.md),
+                    ],
+                  ),
+                ],
               ),
-            ],
-            const Spacer(),
-            Keypad(controller: _salary),
-            const SizedBox(height: Space.md),
-          ],
+            ),
+          ),
         );
 
       case 5:
+        const quickDays = [1, 5, 10, 15, 20, 25];
         return _question(
           context,
           'Em que dia seu ciclo vira?',
           subtitle: 'Use o dia em que o salário cai.',
           child: Column(
             children: [
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: Space.xs,
+                runSpacing: Space.xs,
+                children: [
+                  for (final d in quickDays)
+                    ChipButton(
+                      'Dia $d',
+                      selected: _startDay == d,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _startDay = d);
+                        if (_dayPicker.hasClients) {
+                          _dayPicker.animateToItem(
+                            d - 1,
+                            duration: reduceMotion(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 240),
+                            curve: easeOutExpo,
+                          );
+                        }
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: Space.base),
               SizedBox(
-                height: 224,
+                height: 200,
                 child: CupertinoPicker(
                   scrollController: _dayPicker,
                   itemExtent: 56,

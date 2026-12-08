@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/money.dart';
@@ -879,6 +880,91 @@ class SelectField extends StatelessWidget {
 
 // ── Ícone de categoria / caixinha ───────────────────────────
 
+/// Renderiza o ícone em estilo Keyline Duotone (`assets/icons/duotone/`)
+/// quando disponível para categorias e gastos, com fallback automático para [Icon].
+class DuotoneIcon extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final Color color;
+  const DuotoneIcon(
+    this.icon, {
+    super.key,
+    required this.size,
+    required this.color,
+  });
+
+  static final Map<int, String> _slugByCodePoint = {
+    LucideIcons.utensils.codePoint: 'utensils',
+    LucideIcons.car.codePoint: 'car',
+    LucideIcons.house.codePoint: 'house',
+    LucideIcons.receipt.codePoint: 'receipt',
+    LucideIcons.heartPulse.codePoint: 'heart-pulse',
+    LucideIcons.graduationCap.codePoint: 'graduation-cap',
+    LucideIcons.ticket.codePoint: 'ticket',
+    LucideIcons.gamepad2.codePoint: 'gamepad-2',
+    LucideIcons.plane.codePoint: 'plane',
+    LucideIcons.shoppingBag.codePoint: 'shopping-bag',
+    LucideIcons.laptop.codePoint: 'laptop',
+    LucideIcons.tv.codePoint: 'tv',
+    LucideIcons.shirt.codePoint: 'shirt',
+    LucideIcons.pawPrint.codePoint: 'paw-print',
+    LucideIcons.ellipsis.codePoint: 'ellipsis',
+    LucideIcons.pizza.codePoint: 'pizza',
+    LucideIcons.coffee.codePoint: 'coffee',
+    LucideIcons.croissant.codePoint: 'croissant',
+    LucideIcons.cake.codePoint: 'cake',
+    LucideIcons.beer.codePoint: 'beer',
+    LucideIcons.wine.codePoint: 'wine',
+    LucideIcons.martini.codePoint: 'martini',
+    LucideIcons.beef.codePoint: 'beef',
+    LucideIcons.shoppingCart.codePoint: 'shopping-cart',
+    LucideIcons.apple.codePoint: 'apple',
+    LucideIcons.fuel.codePoint: 'fuel',
+    LucideIcons.parkingCircle.codePoint: 'parking-circle',
+    LucideIcons.wrench.codePoint: 'wrench',
+    LucideIcons.zap.codePoint: 'zap',
+    LucideIcons.droplet.codePoint: 'droplet',
+    LucideIcons.flame.codePoint: 'flame',
+    LucideIcons.wifi.codePoint: 'wifi',
+    LucideIcons.smartphone.codePoint: 'smartphone',
+    LucideIcons.keyRound.codePoint: 'key-round',
+    LucideIcons.armchair.codePoint: 'armchair',
+    LucideIcons.monitor.codePoint: 'monitor',
+    LucideIcons.keyboard.codePoint: 'keyboard',
+    LucideIcons.mouse.codePoint: 'mouse',
+    LucideIcons.headphones.codePoint: 'headphones',
+    LucideIcons.camera.codePoint: 'camera',
+    LucideIcons.watch.codePoint: 'watch',
+    LucideIcons.footprints.codePoint: 'footprints',
+    LucideIcons.sparkles.codePoint: 'sparkles',
+    LucideIcons.gift.codePoint: 'gift',
+    LucideIcons.flower2.codePoint: 'flower-2',
+    LucideIcons.dumbbell.codePoint: 'dumbbell',
+    LucideIcons.pill.codePoint: 'pill',
+    LucideIcons.stethoscope.codePoint: 'stethoscope',
+    LucideIcons.smile.codePoint: 'smile',
+    LucideIcons.brain.codePoint: 'brain',
+    LucideIcons.scissors.codePoint: 'scissors',
+    LucideIcons.bookOpen.codePoint: 'book-open',
+    LucideIcons.clapperboard.codePoint: 'clapperboard',
+    LucideIcons.music.codePoint: 'music',
+    LucideIcons.partyPopper.codePoint: 'party-popper',
+    LucideIcons.heartHandshake.codePoint: 'heart-handshake',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final slug = _slugByCodePoint[icon.codePoint];
+    if (slug == null) return Icon(icon, size: size, color: color);
+    return SvgPicture.asset(
+      'assets/icons/duotone/$slug.svg',
+      width: size,
+      height: size,
+      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+    );
+  }
+}
+
 /// Ícone num círculo de cor saturada, com o glifo em branco ou preto (o que
 /// contrastar mais). Com `solid: false` volta ao fundo suave tingido.
 class IconBadge extends StatelessWidget {
@@ -907,7 +993,7 @@ class IconBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
-      child: Icon(icon, size: size * 0.5, color: fg),
+      child: Center(child: DuotoneIcon(icon, size: size * 0.5, color: fg)),
     );
   }
 }
@@ -2799,11 +2885,13 @@ class ListRow extends StatelessWidget {
           ),
           if (value != null) ...[
             const SizedBox(width: 10),
-            Flexible(
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 148),
               child: Text(
                 value!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
                 style: (strong ? T.bodyStrong : T.bodyMedium).copyWith(
                   color: valueColor ?? c.text,
                   fontFeatures: const [FontFeature.tabularFigures()],
